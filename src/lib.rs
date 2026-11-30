@@ -117,3 +117,23 @@ mod volume_tests {
  #[test] fn cube_topology(){let p=cube_vertices([1,0,0],[0,1,0],[0,0,1]);let e=cube_edges();assert_eq!(e.len(),12);for k in 0..8{assert_eq!(e.iter().filter(|&&(a,b)|a==k||b==k).count(),3);}for (a,b) in e{assert_eq!((0..3).map(|j|(p[a][j]-p[b][j]).abs()).sum::<i64>(),1);}}
  #[test] fn boundaries(){let m=i32::MIN;assert_eq!(volume([m,0,0],[0,m,0],[0,0,m]),i128::from(m).pow(3));assert_eq!(volume([1,0,0],[0,1,0],[0,0,1]),1);}
 }
+
+pub const PLANES4:[(usize,usize);6]=[(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)];
+pub fn tesseract_vertices()->[[f64;4];16]{std::array::from_fn(|k|std::array::from_fn(|j|if k&(1<<j)==0{-1.0}else{1.0}))}
+pub fn tesseract_edges()->Vec<(usize,usize)>{(0usize..16).flat_map(|k|(0..4).filter_map(move|j|if k&(1<<j)==0{Some((k,k|(1<<j)))}else{None})).collect()}
+pub fn rotate4(mut p:[f64;4],plane:usize,theta:f64)->Option<[f64;4]>{
+ let &(a,b)=PLANES4.get(plane)?;if !theta.is_finite()||p.iter().any(|x|!x.is_finite()){return None}
+ let (s,c)=theta.sin_cos();let (x,y)=(p[a],p[b]);p[a]=c*x-s*y;p[b]=s*x+c*y;Some(p)
+}
+pub fn project4(p:[f64;4])->Option<[f64;3]>{
+ if p.iter().any(|x|!x.is_finite())||p[3]>=4.0{return None}
+ let k=4.0/(4.0-p[3]);Some([p[0]*k,p[1]*k,p[2]*k])
+}
+pub fn faces4(k:u32)->Option<usize>{if k>4{return None}let c=[1,4,6,4,1];Some(c[k as usize]*(1usize<<(4-k)))}
+#[cfg(test)]
+mod tesseract_tests{
+ use super::*;
+ #[test]fn topology(){let p=tesseract_vertices();let e=tesseract_edges();assert_eq!(e.len(),32);for i in 0..16{assert_eq!(e.iter().filter(|&&(a,b)|a==i||b==i).count(),4);}for(a,b)in e{assert_eq!((a^b).count_ones(),1);assert_eq!((0..4).map(|j|(p[a][j]-p[b][j]).powi(2)).sum::<f64>(),4.0);}assert_eq!((0..=4).map(|k|faces4(k).unwrap()).collect::<Vec<_>>(),vec![16,32,24,8,1]);}
+ #[test]fn rotations(){for p in tesseract_vertices(){for plane in 0..6{for step in 0..360{let t=f64::from(step).to_radians();let q=rotate4(p,plane,t).unwrap();let back=rotate4(q,plane,-t).unwrap();assert!((q.iter().map(|x|x*x).sum::<f64>()-4.0).abs()<1e-12);assert!((0..4).all(|j|(back[j]-p[j]).abs()<1e-12));assert!(project4(q).unwrap().iter().all(|x|x.is_finite()));}}}}
+ #[test]fn rejection(){assert!(rotate4([0.;4],6,0.).is_none());assert!(rotate4([0.;4],0,f64::NAN).is_none());assert!(project4([0.,0.,0.,4.]).is_none());assert!(faces4(5).is_none());}
+}

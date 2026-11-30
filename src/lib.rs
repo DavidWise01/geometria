@@ -1,0 +1,55 @@
+//! GA-001 / GA-002: deterministic integer geometry and temporal commitments.
+use sha2::{Digest,Sha256};
+pub const MAX_INDEX: usize = 93;
+pub const CAPACITY: usize = 1024;
+pub fn fibonacci(n: usize)->Option<Vec<u64>> {
+    if n>MAX_INDEX {return None}
+    let mut v:Vec<u64>=vec![0];
+    if n>=1 {v.push(1);}
+    for i in 2..=n {v.push(v[i-2].checked_add(v[i-1])?);}
+    Some(v)
+}
+pub fn fulcrum(a:i64)->(i128,u128) {
+    let a=i128::from(a);(-a+a,2*a.unsigned_abs())
+}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Receipt { pub index:u64,pub n:u64,pub value:u64,pub previous:[u8;32],pub digest:[u8;32] }
+fn hash(index:u64,n:u64,value:u64,previous:[u8;32])->[u8;32] {
+    let mut h=Sha256::new(); h.update(b"GA002\\0");h.update(index.to_be_bytes());h.update(n.to_be_bytes());h.update(value.to_be_bytes());h.update(previous);h.finalize().into()
+}
+#[derive(Default)]
+pub struct Ledger {records:Vec<Receipt>}
+impl Ledger {
+    pub fn records(&self)->&[Receipt]{&self.records}
+    pub fn append(&mut self,n:usize)->Option<&Receipt>{
+        if self.records.len()>=CAPACITY{return None}
+        let value=*fibonacci(n)?.last()?;
+        let index=self.records.len() as u64;
+        let previous=self.records.last().map_or([0;32],|r|r.digest);
+        let n=n as u64;
+        self.records.push(Receipt{index,n,value,previous,digest:hash(index,n,value,previous)});
+        self.records.last()
+    }
+    pub fn verify(records:&[Receipt])->bool {
+        if records.len()>CAPACITY{return false}
+        let mut prev=[0;32];
+        for (i,r) in records.iter().enumerate(){
+            if r.index!=i as u64 || r.previous!=prev || r.n>MAX_INDEX as u64 ||
+            fibonacci(r.n as usize).and_then(|v|v.last().copied())!=Some(r.value) ||
+            r.digest!=hash(r.index,r.n,r.value,r.previous){return false}
+            prev=r.digest;
+        } true
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn seeds(){assert_eq!(fibonacci(2),Some(vec![0,1,1]));}
+    #[test] fn limit(){assert_eq!(fibonacci(93).unwrap()[93],12200160415121876738);assert!(fibonacci(94).is_none());}
+    #[test] fn independent_recurrence(){let v=fibonacci(93).unwrap();for i in 2..=93{assert_eq!(u128::from(v[i]),u128::from(v[i-1])+u128::from(v[i-2]));}}
+    #[test] fn opposite_values(){for a in [i64::MIN,-1,0,1,i64::MAX]{assert_eq!(fulcrum(a),(0,2*i128::from(a).unsigned_abs()));}}
+    #[test] fn distinct_ones(){let mut l=Ledger::default();l.append(1);l.append(2);assert_eq!(l.records()[0].value,l.records()[1].value);assert_ne!(l.records()[0].digest,l.records()[1].digest);assert!(Ledger::verify(l.records()));}
+    #[test] fn tamper(){let mut l=Ledger::default();l.append(1);l.append(2);let mut a=l.records().to_vec();a[0].value=2;assert!(!Ledger::verify(&a));}
+    #[test] fn reorder(){let mut l=Ledger::default();l.append(1);l.append(2);let mut a=l.records().to_vec();a.swap(0,1);assert!(!Ledger::verify(&a));}
+    #[test] fn capacity(){let mut l=Ledger::default();for _ in 0..CAPACITY{assert!(l.append(1).is_some());}assert!(l.append(1).is_none());assert!(Ledger::verify(l.records()));}
+}

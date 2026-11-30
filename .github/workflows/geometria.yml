@@ -1,0 +1,46 @@
+name: GEOMETRIA qualification and Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: geometria-pages
+  cancel-in-progress: false
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test
+      - run: node --check lab.js
+      - name: Assemble Pages
+        run: |
+          mkdir -p site/chapters
+          cp index.html lab.js site/
+          python - <<'PY'
+          import html,pathlib
+          for p in pathlib.Path('chapters').glob('*.md'):
+              body=html.escape(p.read_text())
+              target=pathlib.Path('site/chapters')/(p.name[:2]+'.html')
+              target.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GEOMETRIA</title><style>body{background:#14121f;color:#e9dcbf;max-width:740px;margin:40px auto;padding:20px;font:19px/1.7 Georgia}pre{white-space:pre-wrap;font:inherit}a{color:#c5a5ff}</style><a href="../">Laboratory</a><pre>'+body+'</pre>')
+          PY
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: qualify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

@@ -84,3 +84,36 @@ mod geometry_tests{
     #[test] fn unit_basis(){assert_eq!(oriented_area(1,0,0,1),Some(1));assert_eq!(oriented_area(0,1,1,0),Some(-1));}
     #[test] fn large_inputs(){let m=i64::MIN;let x=i64::MAX;assert_eq!(oriented_area(m,m,x,m),Some((m as i128)*(m as i128)-(m as i128)*(x as i128)));}
 }
+
+pub type Vector3=[i32;3];
+pub fn volume(u:Vector3,v:Vector3,w:Vector3)->i128 {
+    let [a,b,c]=u.map(i128::from); let [d,e,f]=v.map(i128::from); let [g,h,i]=w.map(i128::from);
+    a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)
+}
+pub fn cube_vertices(u:Vector3,v:Vector3,w:Vector3)->[[i64;3];8] {
+    std::array::from_fn(|k|std::array::from_fn(|j| {
+        (if k&1!=0{i64::from(u[j])}else{0})+
+        (if k&2!=0{i64::from(v[j])}else{0})+
+        (if k&4!=0{i64::from(w[j])}else{0})
+    }))
+}
+pub fn cube_edges()->Vec<(usize,usize)> {
+    (0usize..8).flat_map(|k|(0..3).filter_map(move |j|if k&(1<<j)==0{Some((k,k|(1<<j)))}else{None})).collect()
+}
+#[cfg(test)]
+mod volume_tests {
+ use super::*;
+ #[test] fn exhaustive_ternary() {
+    let vectors:Vec<Vector3>=(-1..=1).flat_map(|a|(-1..=1).flat_map(move|b|(-1..=1).map(move|c|[a,b,c]))).collect();
+    for &u in &vectors {for &v in &vectors {for &w in &vectors {
+       let z=volume(u,v,w);
+       let [a,b,c]=u.map(i128::from);let [d,e,f]=v.map(i128::from);let [g,h,i]=w.map(i128::from);
+       assert_eq!(z,a*e*i+b*f*g+c*d*h-c*e*g-b*d*i-a*f*h);
+       assert_eq!(volume(v,u,w),-z);
+       assert_eq!(volume(v,w,u),z);
+       assert_eq!(volume(u,u,w),0);
+    }}}
+ }
+ #[test] fn cube_topology(){let p=cube_vertices([1,0,0],[0,1,0],[0,0,1]);let e=cube_edges();assert_eq!(e.len(),12);for k in 0..8{assert_eq!(e.iter().filter(|&&(a,b)|a==k||b==k).count(),3);}for (a,b) in e{assert_eq!((0..3).map(|j|(p[a][j]-p[b][j]).abs()).sum::<i64>(),1);}}
+ #[test] fn boundaries(){let m=i32::MIN;assert_eq!(volume([m,0,0],[0,m,0],[0,0,m]),i128::from(m).pow(3));assert_eq!(volume([1,0,0],[0,1,0],[0,0,1]),1);}
+}

@@ -19,7 +19,7 @@ function draw(){const n=Number($("n").value),seed=Number($("seed").value);const 
  const corners=[[x,y+k,Math.PI*1.5,Math.PI*2],[x,y+k,Math.PI*1.5,Math.PI*2],[x+k,y+k,Math.PI,Math.PI*1.5],[x+k,y,Math.PI*.5,Math.PI],[x,y,0,Math.PI*.5]];
  const c=corners[i===0?0:d+1];ctx.beginPath();ctx.arc(c[0],c[1],k,c[2],c[3]);ctx.stroke();
  });ctx.restore();if(running)angle+=.002;requestAnimationFrame(draw)}
-function update(){const n=Number($("n").value),f=fib(n);$("depth").textContent=n;$("values").textContent="F("+n+") = "+f[n]+" · "+n+" indexed squares";}
+function update(){const n=Number($("n").value),f=fib(n+1);$("golden").textContent="Ratio "+(Number(f[n+1])/Number(f[n])).toFixed(9)+" · Cassini "+(f[n+1]*f[n-1]-f[n]*f[n]);$("depth").textContent=n;$("values").textContent="F("+n+") = "+f[n]+" · "+n+" indexed squares";}
 $("n").oninput=update;$("motion").onclick=()=>{running=!running;$("motion").textContent=running?"Pause rotation":"Resume rotation"};
 $("motion").textContent=running?"Pause rotation":"Resume rotation";
 $("generate").onclick=()=>{$("seed").value=(Number($("seed").value)+137)%361};

@@ -53,3 +53,34 @@ mod tests {
     #[test] fn reorder(){let mut l=Ledger::default();l.append(1);l.append(2);let mut a=l.records().to_vec();a.swap(0,1);assert!(!Ledger::verify(&a));}
     #[test] fn capacity(){let mut l=Ledger::default();for _ in 0..CAPACITY{assert!(l.append(1).is_some());}assert!(l.append(1).is_none());assert!(Ledger::verify(l.records()));}
 }
+
+// GA-003: checked forward / inverse recurrence and Cassini witness.
+pub fn forward(a:u64,b:u64)->Option<(u64,u64)>{Some((b,a.checked_add(b)?))}
+pub fn inverse(c:u64,d:u64)->Option<(u64,u64)>{Some((d.checked_sub(c)?,c))}
+pub fn cassini(n:usize)->Option<i8>{
+    if !(1..MAX_INDEX).contains(&n){return None}
+    let f=fibonacci(n+1)?;
+    let p=u128::from(f[n+1])*u128::from(f[n-1]);
+    let q=u128::from(f[n])*u128::from(f[n]);
+    if p.checked_sub(q)==Some(1){Some(1)}
+    else if q.checked_sub(p)==Some(1){Some(-1)}
+    else{None}
+}
+// GA-004: exact oriented area, with checked subtraction at the signed boundary.
+pub fn oriented_area(a:i64,b:i64,c:i64,d:i64)->Option<i128>{
+    (i128::from(a)*i128::from(d)).checked_sub(i128::from(b)*i128::from(c))
+}
+#[cfg(test)]
+mod geometry_tests{
+    use super::*;
+    #[test] fn cassini_all(){for n in 1..93{assert_eq!(cassini(n),Some(if n%2==0{1}else{-1}));}assert_eq!(cassini(0),None);assert_eq!(cassini(93),None);}
+    #[test] fn reversible(){let f=fibonacci(93).unwrap();for n in 0..92{let p=(f[n],f[n+1]);let q=forward(p.0,p.1).unwrap();assert_eq!(inverse(q.0,q.1),Some(p));}assert_eq!(forward(u64::MAX,1),None);assert_eq!(inverse(2,1),None);}
+    #[test] fn area_grid(){for a in -4..=4{for b in -4..=4{for c in -4..=4{for d in -4..=4{
+        let z=oriented_area(a,b,c,d).unwrap();
+        let points=[(0i128,0i128),(a as i128,b as i128),((a+c) as i128,(b+d) as i128),(c as i128,d as i128)];
+        let twice:i128=(0..4).map(|i|{let (x,y)=points[i];let (u,v)=points[(i+1)%4];x*v-y*u}).sum();
+        assert_eq!(twice,2*z);assert_eq!(oriented_area(c,d,a,b),Some(-z));assert_eq!(oriented_area(a,b,a,b),Some(0));
+    }}}}}
+    #[test] fn unit_basis(){assert_eq!(oriented_area(1,0,0,1),Some(1));assert_eq!(oriented_area(0,1,1,0),Some(-1));}
+    #[test] fn large_inputs(){let m=i64::MIN;let x=i64::MAX;assert_eq!(oriented_area(m,m,x,m),Some((m as i128)*(m as i128)-(m as i128)*(x as i128)));}
+}

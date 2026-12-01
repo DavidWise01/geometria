@@ -625,3 +625,26 @@ mod resonance_tests{
  #[test]fn field_grid(){for i in 0..5{for tick in 0..=1000{let b=f64::from(tick)/100.;let f=noble_resonance(i,b).unwrap();assert!((f-NOBLE_RESONANCE[i].1.abs()*b).abs()<1e-12);assert!((noble_resonance(i,b/2.).unwrap()*2.-f).abs()<1e-12);}}}
  #[test]fn boundaries(){assert_eq!(noble_resonance(0,0.),Some(0.));for b in [-1.,101.,f64::NAN,f64::INFINITY]{assert!(noble_resonance(0,b).is_none());}assert!(noble_resonance(5,1.).is_none());}
 }
+
+// GA-026R: spin-half Bloch relaxation, SI seconds and tesla.
+pub fn noble_relax(b:[f64;3],index:usize,field:f64,t:f64,t1:f64,t2:f64,eq:f64)->Option<[f64;3]>{
+ density_metrics(b)?;
+ if ![0,3].contains(&index)||!t.is_finite()||t<0.||!t1.is_finite()||!t2.is_finite()||t1<=0.||t2<=0.||t2/2.>t1||!(-1. ..=1.).contains(&eq){return None}
+ let freq=noble_resonance(index,field)?;
+ let phase=-std::f64::consts::TAU*freq*1e6*t*NOBLE_RESONANCE[index].1.signum();
+ if !phase.is_finite(){return None}
+ let (s,c)=phase.sin_cos();let k=(-t/t2).exp();let l=(-t/t1).exp();
+ let q=[k*(c*b[0]-s*b[1]),k*(s*b[0]+c*b[1]),l*b[2]+(1.-l)*eq];
+ density_metrics(q)?;Some(q)
+}
+#[cfg(test)]
+mod relaxation_tests{
+ use super::*;
+ #[test]fn semigroup(){for i in [0,3]{for field in [0.,0.000001,0.0001]{for t1 in [0.5,1.,2.]{for t2 in [t1/2.,t1,2.*t1]{for eq in [-1.,0.,1.]{for b in [[1.,0.,0.],[0.,0.,1.],[0.,0.,-1.],[0.3,0.4,0.5]]{for j in 0..=20{
+ let t=f64::from(j)/20.;let q=noble_relax(b,i,field,t,t1,t2,eq).unwrap();
+ let a=noble_relax(q,i,field,0.25,t1,t2,eq).unwrap();let d=noble_relax(b,i,field,t+0.25,t1,t2,eq).unwrap();
+ assert!((0..3).all(|k|(a[k]-d[k]).abs()<1e-11));
+ assert!((q[0].hypot(q[1])-b[0].hypot(b[1])*(-t/t2).exp()).abs()<1e-12);
+ }}}}}}}}
+ #[test]fn rejection(){assert!(noble_relax([1.,0.,0.],1,1.,1.,1.,1.,0.).is_none());assert!(noble_relax([1.,0.,0.],0,1.,1.,1.,3.,0.).is_none());assert!(noble_relax([1.,0.,0.],0,1.,1.,1.,1.,2.).is_none());}
+}

@@ -1,0 +1,9 @@
+"use strict";
+const c=document.getElementById("c"),ctx=c.getContext("2d"),theta=document.getElementById("theta"),phi=document.getElementById("phi"),stats=document.getElementById("stats");
+function draw(){const t=Number(theta.value)*Math.PI/180,p=Number(phi.value)*Math.PI/180,C=Math.sin(2*t),z=Math.cos(2*t),xx=C*Math.cos(p),xy=C*Math.sin(p);
+ctx.clearRect(0,0,c.width,c.height);ctx.font="18px monospace";
+for(const [x,color,label] of [[210,"#c084fc","A"],[690,"#ffad58","B"]]){ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,220,125,0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.ellipse(x,220,125,34,0,0,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.ellipse(x,220,36,125,0,0,2*Math.PI);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,220);ctx.lineTo(x,220-125*z);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,220-125*z,5,0,2*Math.PI);ctx.fill();ctx.fillText(label,x-6,65);}
+ctx.strokeStyle="#6ef5df";ctx.lineWidth=1+12*C;ctx.beginPath();ctx.moveTo(335,220);ctx.bezierCurveTo(390,220-70*C,510,220+70*C,565,220);ctx.stroke();ctx.fillStyle="#6ef5df";ctx.fillText("C = "+C.toFixed(4),380,175);
+for(const [i,label,value] of [[0,"XX",xx],[1,"XY",xy],[2,"ZZ",1]]){const y=380+i*34;ctx.fillStyle="#aabbd0";ctx.fillText(label,250,y);ctx.strokeStyle="#405067";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(310,y-6);ctx.lineTo(590,y-6);ctx.stroke();ctx.fillStyle=value<0?"#c084fc":"#ffad58";ctx.fillRect(450+Math.min(0,value)*140,y-11,Math.abs(value)*140,10);}
+stats.textContent="Concurrence: "+C.toFixed(6)+" · Reduced purity: "+(1-C*C/2).toFixed(6)+"\nP(00): "+Math.cos(t)**2+" · P(11): "+Math.sin(t)**2+"\nXX: "+xx.toFixed(6)+" · XY: "+xy.toFixed(6)+" · ZZ: 1";}
+for(const e of [theta,phi])e.addEventListener("input",draw);draw();

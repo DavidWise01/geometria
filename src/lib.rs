@@ -664,3 +664,28 @@ mod quadrupole_tests{
  #[test]fn combined_splitting(){for j in [1,3,9]{let q=quadrupole_levels(j).unwrap();for b in -20..=20{for k in -10..=10{let e:Vec<i32>=q.iter().map(|&(m,v)|-2*b*i32::from(m)+k*v).collect();assert_eq!(e.iter().sum::<i32>(),0);for (i,w) in e.windows(2).enumerate(){let m=i32::from(q[i].0);assert_eq!(w[1]-w[0],-4*b+12*k*(m+1));}}}}}
  #[test]fn rejection(){assert!(quadrupole_levels(0).is_none());assert!(quadrupole_levels(5).is_none());}
 }
+
+// GA-028R: bounded symmetric traceless tensors and planar rotations.
+pub type EfgTensor=[[f64;3];3];
+pub fn efg_tensor(p:[f64;5])->Option<EfgTensor>{
+ if p.iter().any(|v|!v.is_finite()||v.abs()>100.){return None}
+ let [a,b,c,d,e]=p;Some([[a,c,d],[c,b,e],[d,e,-a-b]])
+}
+pub fn efg_rotate(v:EfgTensor,axis:usize,theta:f64)->Option<EfgTensor>{
+ if axis>2||!theta.is_finite()||v.iter().flatten().any(|x|!x.is_finite()||x.abs()>1000.){return None}
+ let(s,c)=theta.sin_cos();let mut r=[[0.;3];3];let i=(axis+1)%3;let j=(axis+2)%3;r[axis][axis]=1.;r[i][i]=c;r[j][j]=c;r[i][j]=-s;r[j][i]=s;
+ let mut q=[[0.;3];3];for a in 0..3{for b in 0..3{for k in 0..3{for l in 0..3{q[a][b]+=r[a][k]*v[k][l]*r[b][l];}}}}Some(q)
+}
+pub fn efg_invariants(v:EfgTensor)->[f64;3]{
+ [v[0][0]+v[1][1]+v[2][2],v.iter().flatten().map(|x|x*x).sum(),v[0][0]*(v[1][1]*v[2][2]-v[1][2]*v[2][1])-v[0][1]*(v[1][0]*v[2][2]-v[1][2]*v[2][0])+v[0][2]*(v[1][0]*v[2][1]-v[1][1]*v[2][0])]
+}
+#[cfg(test)]
+mod efg_tests{
+ use super::*;
+ #[test]fn rotation_grid(){for a in -2..=2{for b in -2..=2{for c in -2..=2{for d in -2..=2{for e in -2..=2{
+ let v=efg_tensor([a as f64,b as f64,c as f64,d as f64,e as f64]).unwrap();let p=efg_invariants(v);
+ for axis in 0..3{for k in 0..=12{let t=k as f64*std::f64::consts::TAU/12.;let q=efg_rotate(v,axis,t).unwrap();let z=efg_invariants(q);for i in 0..3{assert!((p[i]-z[i]).abs()<1e-10);for j in 0..3{assert!((q[i][j]-q[j][i]).abs()<1e-12);}}let back=efg_rotate(q,axis,-t).unwrap();for i in 0..3{for j in 0..3{assert!((back[i][j]-v[i][j]).abs()<1e-12);}}}
+ }
+ }}}}}}
+ #[test]fn rejection(){assert!(efg_tensor([f64::NAN,0.,0.,0.,0.]).is_none());assert!(efg_tensor([101.,0.,0.,0.,0.]).is_none());let v=efg_tensor([0.;5]).unwrap();assert!(efg_rotate(v,3,0.).is_none());assert!(efg_rotate(v,0,f64::INFINITY).is_none());}
+}

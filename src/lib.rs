@@ -323,3 +323,44 @@ mod entanglement_tests{
  #[test]fn product_states(){for i in 0..=18{for j in 0..=18{let a=f64::from(i)*0.1;let b=f64::from(j)*0.1;let p=[[a.cos()*b.cos(),0.],[a.cos()*b.sin(),0.],[a.sin()*b.cos(),0.],[a.sin()*b.sin(),0.]];let(c,r)=entanglement(p).unwrap();assert!(c.abs()<1e-12);assert!((r-1.).abs()<1e-12);}}}
  #[test]fn rejection(){assert!(entanglement([[0.;2];4]).is_none());assert!(entanglement([[f64::NAN;2];4]).is_none());assert!(entanglement([[f64::MAX;2];4]).is_none());}
 }
+
+ // GA-016: bounded qubit density geometry.
+pub fn density_metrics(b:[f64;3])->Option<(f64,f64,[f64;2])>{
+ if b.iter().any(|x|!x.is_finite()||x.abs()>1.000000000001){return None}
+ let r2=b.iter().map(|x|x*x).sum::<f64>();
+ if r2>1.+1e-12{return None}
+ let r=r2.min(1.).sqrt();let l=[(1.+r)/2.,(1.-r)/2.];
+ let entropy=-l.iter().filter(|&&x|x>0.).map(|&x|x*x.log2()).sum::<f64>();
+ Some(((1.+r*r)/2.,entropy,l))
+}
+pub fn density_channel(b:[f64;3],k:f64,m:f64)->Option<[f64;3]>{
+ density_metrics(b)?;
+ if !(0. ..=1.).contains(&k)||!(0. ..=1.).contains(&m){return None}
+ Some([m*k*b[0],m*k*b[1],m*b[2]])
+}
+#[cfg(test)]
+mod density_tests{
+ use super::*;
+ #[test]fn channel_grid(){
+ for i in 0..=18{for j in 0..36{
+ let t=std::f64::consts::PI*f64::from(i)/18.;
+ let p=std::f64::consts::TAU*f64::from(j)/36.;
+ let b=[t.sin()*p.cos(),t.sin()*p.sin(),t.cos()];
+ for k in 0..=10{for m in 0..=10{
+ let k=f64::from(k)/10.;let m=f64::from(m)/10.;
+ let q=density_channel(b,k,m).unwrap();let (purity,s,l)=density_metrics(q).unwrap();
+ let expected=m*m*(k*k*t.sin().powi(2)+t.cos().powi(2));
+ assert!((purity-(1.+expected)/2.).abs()<1e-12);
+ assert!((l[0]+l[1]-1.).abs()<1e-12);
+ assert!((-1e-12..=1.+1e-12).contains(&s));
+ assert!((q[2]-m*b[2]).abs()<1e-12);
+ }}}}
+ }
+ #[test]fn endpoints(){let(p,s,_)=density_metrics([0.,0.,1.]).unwrap();assert_eq!((p,s),(1.,0.));let(p,s,_)=density_metrics([0.;3]).unwrap();assert_eq!((p,s),(0.5,1.));}
+ #[test]fn reduced_parity(){for i in 0..=90{
+ let t=f64::from(i).to_radians();
+ let (_,p)=entanglement([[t.cos(),0.],[0.;2],[0.;2],[t.sin(),0.]]).unwrap();
+ let (q,_,_)=density_metrics([0.,0.,(2.*t).cos()]).unwrap();assert!((p-q).abs()<1e-12);
+ }}
+ #[test]fn invalid(){assert!(density_metrics([1.,1.,0.]).is_none());assert!(density_metrics([f64::NAN;3]).is_none());assert!(density_channel([0.;3],-1.,1.).is_none());assert!(density_channel([0.;3],1.,f64::NAN).is_none());}
+}

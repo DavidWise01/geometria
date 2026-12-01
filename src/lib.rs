@@ -510,3 +510,20 @@ mod custody_tests{
  #[test]fn malformed(){for s in [FIX.replacen("1 0 ","01 0 ",1),FIX.replacen("1 0 ","1 +0 ",1),FIX.replacen("1 0 ","1  0 ",1),FIX.replacen("1 0 ","1 1 ",1),FIX.to_uppercase(),format!("{FIX}\n"),"x".repeat(131073)]{assert!(!verify_custody(&s,HEAD));}}
  #[test]fn external_head(){assert!(!verify_custody(FIX,&"00".repeat(32)));assert!(!verify_custody(FIX.lines().take(5).collect::<Vec<_>>().join("\n").as_str(),HEAD));assert!(!verify_custody(FIX,"invalid"));}
 }
+
+ // GA-021R: stable-isotope noble gas reference data.
+pub const NOBLE_GAS_CORE:[(&str,u8,[u8;5]);5]=[
+ ("He",2,[2,0,0,0,0]),("Ne",10,[2,8,0,0,0]),
+ ("Ar",18,[2,8,8,0,0]),("Kr",36,[2,8,18,8,0]),
+ ("Xe",54,[2,8,18,18,8])];
+#[cfg(test)]
+mod noble_tests{
+ use super::*;
+ #[test]fn neutral_counts_and_valence(){
+ for (symbol,z,shells) in NOBLE_GAS_CORE{
+ assert_eq!(shells.iter().sum::<u8>(),z);
+ assert_eq!(*shells.iter().rev().find(|&&n|n!=0).unwrap(),if symbol=="He"{2}else{8});
+ for (i,n) in shells.iter().enumerate(){assert!(usize::from(*n)<=2*(i+1)*(i+1));}
+ }}
+ #[test]fn recurrence(){assert_eq!(NOBLE_GAS_CORE.windows(2).map(|w|w[1].1-w[0].1).collect::<Vec<_>>(),vec![8,8,18,18]);}
+}

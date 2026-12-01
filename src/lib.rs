@@ -612,3 +612,16 @@ mod nuclear_spin_tests{
  }}}
  #[test]fn rejection(){assert!(spin_levels(10).is_none());assert!(spin_raise(1,0).is_none());assert!(spin_raise(3,5).is_none());}
 }
+
+// GA-025R: rounded bare-nucleus gamma/(2 pi), MHz/T.
+pub const NOBLE_RESONANCE:[(&str,f64);5]=[("He-3",-32.436),("Ne-21",-3.363),("Kr-83",-1.644),("Xe-129",-11.860),("Xe-131",3.516)];
+pub fn noble_resonance(index:usize,field:f64)->Option<f64>{
+ if !field.is_finite()||field<0.||field>100.{return None}
+ Some(NOBLE_RESONANCE.get(index)?.1.abs()*field)
+}
+#[cfg(test)]
+mod resonance_tests{
+ use super::*;
+ #[test]fn field_grid(){for i in 0..5{for tick in 0..=1000{let b=f64::from(tick)/100.;let f=noble_resonance(i,b).unwrap();assert!((f-NOBLE_RESONANCE[i].1.abs()*b).abs()<1e-12);assert!((noble_resonance(i,b/2.).unwrap()*2.-f).abs()<1e-12);}}}
+ #[test]fn boundaries(){assert_eq!(noble_resonance(0,0.),Some(0.));for b in [-1.,101.,f64::NAN,f64::INFINITY]{assert!(noble_resonance(0,b).is_none());}assert!(noble_resonance(5,1.).is_none());}
+}

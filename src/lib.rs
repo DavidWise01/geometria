@@ -724,3 +724,25 @@ mod noble_h_tests{
  }}}}}}}
  #[test]fn rejection(){assert!(noble_hamiltonian(5,[[0.;3];3]).is_none());assert!(noble_hamiltonian(3,[[1.;3];3]).is_none());assert!(noble_hamiltonian(3,[[0.,1.,0.],[0.,0.,0.],[0.,0.,0.]]).is_none());}
 }
+
+// GA-030R: bounded axis rotations by scaling and squaring.
+fn hu_identity(n:usize)->HMatrix{let mut a=vec![vec![[0.;2];n];n];for i in 0..n{a[i][i][0]=1.;}a}
+fn hu_dagger(a:&HMatrix)->HMatrix{let n=a.len();(0..n).map(|i|(0..n).map(|j|[a[j][i][0],-a[j][i][1]]).collect()).collect()}
+pub fn noble_unitary(j:u8,axis:usize,t:f64)->Option<HMatrix>{
+ if ![0,1,3,9].contains(&j)||axis>2||!t.is_finite()||t.abs()>16.*std::f64::consts::PI{return None}
+ let levels=spin_levels(j)?;let n=levels.len();let mut a=vec![vec![[0.;2];n];n];let x=t/1024.;
+ for (k,&m) in levels.iter().enumerate(){if axis==2{a[k][k][1]=-x*f64::from(m)/2.;}else if k+1<n{let c=x*spin_raise(j,m)?/2.;if axis==0{a[k+1][k][1]=-c;a[k][k+1][1]=-c;}else{a[k+1][k][0]=-c;a[k][k+1][0]=c;}}}
+ let mut u=hu_identity(n);let mut term=u.clone();for k in 1..=18{term=h_mul(&term,&a);for i in 0..n{for l in 0..n{for p in 0..2{term[i][l][p]/=k as f64;u[i][l][p]+=term[i][l][p];}}}}
+ for _ in 0..10{u=h_mul(&u,&u);}Some(u)
+}
+#[cfg(test)]
+mod unitary_tests{
+ use super::*;
+ fn close(a:&HMatrix,b:&HMatrix,tol:f64){for i in 0..a.len(){for j in 0..a.len(){for k in 0..2{assert!((a[i][j][k]-b[i][j][k]).abs()<tol);}}}}
+ #[test]fn phase_and_group(){for j in [0,1,3,9]{let id=hu_identity(j as usize+1);for axis in 0..3{let mut minus=id.clone();if j%2==1{for i in 0..minus.len(){minus[i][i][0]=-1.;}}
+ close(&noble_unitary(j,axis,std::f64::consts::TAU).unwrap(),&minus,1e-10);close(&noble_unitary(j,axis,2.*std::f64::consts::TAU).unwrap(),&id,1e-10);
+ for k in -8..=8{let t=k as f64*std::f64::consts::PI/4.;let u=noble_unitary(j,axis,t).unwrap();let inv=noble_unitary(j,axis,-t).unwrap();close(&h_mul(&u,&hu_dagger(&u)),&id,1e-10);close(&inv,&hu_dagger(&u),1e-10);close(&h_mul(&u,&noble_unitary(j,axis,0.37).unwrap()),&noble_unitary(j,axis,t+0.37).unwrap(),1e-10);}
+ }}}
+ #[test]fn covariance(){for j in [0,1,3,9]{for axis in 0..3{for k in 0..=8{let t=k as f64*std::f64::consts::PI/4.;let u=noble_unitary(j,axis,t).unwrap();for p in [[1.,-1.,0.3,0.5,-0.2],[-1.,-1.,0.,0.,0.],[0.,0.,1.,1.,1.]]{let v=efg_tensor(p).unwrap();let h=noble_hamiltonian(j,v).unwrap();let q=noble_hamiltonian(j,efg_rotate(v,axis,t).unwrap()).unwrap();close(&h_mul(&h_mul(&u,&h),&hu_dagger(&u)),&q,1e-8);}}}}}
+ #[test]fn rejection(){assert!(noble_unitary(5,0,0.).is_none());assert!(noble_unitary(1,3,0.).is_none());assert!(noble_unitary(1,0,f64::NAN).is_none());}
+}

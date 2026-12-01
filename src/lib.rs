@@ -827,3 +827,20 @@ mod noble_clifford_tests{
  }}}
  #[test]fn shadow_and_rejection(){let p=noble_clifford(0.3,0.7).unwrap();let q=noble_clifford(0.3+std::f64::consts::PI,0.7+std::f64::consts::PI).unwrap();for k in 0..4{assert!((p[k]+q[k]).abs()<1e-12);}assert!(noble_clifford(f64::NAN,0.).is_none());assert!(noble_clifford_probability(0.,0.,f64::INFINITY).is_none());}
 }
+
+// GA-034R: bounded integer winding and recurrence in radians.
+pub fn noble_winding(p:i32,q:i32)->Option<(u32,i32,Option<f64>,Option<f64>)>{
+ if !(-36..=36).contains(&p)||!(-36..=36).contains(&q){return None}
+ let(mut a,mut b)=(p.unsigned_abs(),q.unsigned_abs());while b!=0{let r=a%b;a=b;b=r;}
+ let d=q-p;let tau=std::f64::consts::TAU;
+ Some((a,d,if a==0{None}else{Some(tau/f64::from(a))},if d==0{None}else{Some(tau/f64::from(d.abs()))}))
+}
+pub fn noble_winding_state(p:i32,q:i32,t:f64)->Option<[f64;4]>{
+ noble_winding(p,q)?;noble_clifford(f64::from(p)*t,f64::from(q)*t)
+}
+#[cfg(test)]
+mod noble_winding_tests{
+ use super::*;
+ #[test]fn recurrence_grid(){for p in -10..=10{for q in -10..=10{let(g,d,full,rel)=noble_winding(p,q).unwrap();assert_eq!(d,q-p);if g>0{assert_eq!(p%g as i32,0);assert_eq!(q%g as i32,0);for k in 1..=p.unsigned_abs().max(q.unsigned_abs()){if p%k as i32==0&&q%k as i32==0{assert!(k<=g);}}}for j in 0..36{let t=j as f64*std::f64::consts::TAU/36.;let s=noble_winding_state(p,q,t).unwrap();let n=noble_hopf(s).unwrap();assert!((n[0]-(f64::from(d)*t).cos()).abs()<1e-12);assert!((n[1]-(f64::from(d)*t).sin()).abs()<1e-12);assert!(n[2].abs()<1e-12);if let Some(x)=full{let a=noble_winding_state(p,q,t+x).unwrap();for i in 0..4{assert!((a[i]-s[i]).abs()<1e-12);}}if let Some(x)=rel{let a=noble_hopf(noble_winding_state(p,q,t+x).unwrap()).unwrap();for i in 0..3{assert!((a[i]-n[i]).abs()<1e-12);}}}}}}
+ #[test]fn stationary_and_bounds(){assert_eq!(noble_winding(0,0),Some((0,0,None,None)));assert_eq!(noble_winding(1,1).unwrap().3,None);assert_eq!(noble_winding(3,9).unwrap().0,3);assert!(noble_winding(37,0).is_none());assert!(noble_winding_state(1,1,f64::NAN).is_none());}
+}

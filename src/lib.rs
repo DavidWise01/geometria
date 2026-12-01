@@ -527,3 +527,29 @@ mod noble_tests{
  }}
  #[test]fn recurrence(){assert_eq!(NOBLE_GAS_CORE.windows(2).map(|w|w[1].1-w[0].1).collect::<Vec<_>>(),vec![8,8,18,18]);}
 }
+
+// GA-022R: selected NIST neutral atomic air wavelengths (nm).
+pub const NOBLE_SPECTRA:[(&str,[f64;3]);5]=[
+ ("He",[501.5678,587.56148,667.81517]),
+ ("Ne",[585.24879,640.2248,692.94673]),
+ ("Ar",[696.5431,706.7218,750.3869]),
+ ("Kr",[557.02894,587.0916,760.15457]),
+ ("Xe",[823.1635,828.0117,881.9411]),
+];
+pub fn photon_vacuum_nm(nm:f64)->Option<(f64,f64)>{
+ if !nm.is_finite()||nm<=0.{return None}
+ let f=299792.458/nm;let e=1239.841984/nm;
+ if !f.is_finite()||!e.is_finite()||f<=0.||e<=0.{return None}
+ Some((f,e))
+}
+#[cfg(test)]
+mod spectral_tests{
+ use super::*;
+ #[test]fn reference_lines(){
+ for (i,(s,w)) in NOBLE_SPECTRA.iter().enumerate(){
+ assert_eq!(*s,NOBLE_GAS_CORE[i].0);
+ assert!(w.windows(2).all(|p|p[0]<p[1]));
+ for &nm in w{let(f,e)=photon_vacuum_nm(nm).unwrap();assert!((f*nm-299792.458).abs()<1e-8);assert!((e*nm-1239.841984).abs()<1e-10);}
+ }}
+ #[test]fn invalid_wavelengths(){for nm in [0.,-1.,f64::NAN,f64::INFINITY,f64::from_bits(1)]{assert!(photon_vacuum_nm(nm).is_none());}}
+}

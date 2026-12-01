@@ -1,0 +1,8 @@
+"use strict";
+const divisors=[2,3,4,6,8,9,12,16,18,24,36,48,72,144],orders=[3,4,3,12,6,12,12,12,12,12,12,12,12,12];
+function order(n){let a=[1,0,0,1];for(let k=1;k<=n*n*n;k++){a=[(2*a[0]+a[2])%n,(2*a[1]+a[3])%n,(a[0]+a[2])%n,(a[1]+a[3])%n];if(a[0]===1&&a[1]===0&&a[2]===0&&a[3]===1)return k;}throw Error("order bound");}
+function gcd(a,b){while(b)[a,b]=[b,a%b];return a;}
+function certificate(k){let a=[1n,0n,0n,1n];for(let i=0;i<k;i++)a=[2n*a[0]+a[2],2n*a[1]+a[3],a[0]+a[2],a[1]+a[3]];return {matrix:a,g:[a[0]-1n,a[1],a[2],a[3]-1n].reduce(gcd,0n)};}
+if(typeof document==="undefined"){const a=require("node:assert/strict"),o=Array.from({length:255},(_,i)=>order(i+2));a.equal(certificate(12).g,144n);divisors.forEach((n,i)=>a.equal(o[n-2],orders[i]));for(let k=1;k<=36;k++){const g=certificate(k).g;for(let n=2;n<=256;n++)a.equal(g%BigInt(n)===0n,k%o[n-2]===0);}console.log("GA-038R recurrence certificate PASS");}else{
+const by=id=>document.getElementById(id),ctx=by("c").getContext("2d");function draw(){const k=Number(by("k").value),g=certificate(k).g;ctx.clearRect(0,0,900,500);const factors=[];for(let n=2;n<=256;n++)if(g%BigInt(n)===0n)factors.push(n);ctx.font="15px monospace";for(let i=0;i<255;i++){const n=i+2,x=25+(i%17)*50,y=35+Math.floor(i/17)*29,ok=g%BigInt(n)===0n;ctx.fillStyle=ok?"#7550a6":"#172235";ctx.fillRect(x,y,46,25);ctx.fillStyle=ok?"#ffffff":"#8fa4bb";ctx.fillText(String(n),x+5,y+17);}by("out").textContent="Exponent "+k+" · gcd "+g+"\nAdmitted moduli ≤256: "+factors.join(", ")+"\nSelected divisor orders: "+divisors.map((n,i)=>n+":"+orders[i]).join(" | ");}
+by("k").oninput=draw;draw();}

@@ -3,9 +3,9 @@
 The Geometry of Existence — powered by the Akashic Engine.
 
 GA-001: additive fulcrum. GA-002: Fibonacci indexed ancestry.
-Six chapter drafts: GA-003 golden ratio, GA-004 oriented area, GA-005 oriented volume, GA-006 tesseract; generative Canvas2D laboratory, native Rust kernel.
+Seven chapter drafts: GA-003 golden ratio, GA-004 oriented area, GA-005 oriented volume, GA-006 tesseract, GA-007 ring torus; generative Canvas2D laboratory, native Rust kernel.
 [Laboratory](https://davidwise01.github.io/geometria/)
-[Chapter 1](chapters/01-fulcrum.md) · [Chapter 2](chapters/02-shadow.md) · [Chapter 3](chapters/03-golden-ratio.md) · [Chapter 4](chapters/04-square.md) · [Chapter 5](chapters/05-cube.md) · [Chapter 6](chapters/06-tesseract.md)
+[Chapter 1](chapters/01-fulcrum.md) · [Chapter 2](chapters/02-shadow.md) · [Chapter 3](chapters/03-golden-ratio.md) · [Chapter 4](chapters/04-square.md) · [Chapter 5](chapters/05-cube.md) · [Chapter 6](chapters/06-tesseract.md) · [Chapter 7](chapters/07-toroid.md)
 
 Run cargo test. Serve index.html and lab.js on HTTPS or localhost.
 Browser ledger uses SHA-256; local session only. No WASM execution, persistent storage, independent custody, or external pinning yet.

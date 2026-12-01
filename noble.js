@@ -1,0 +1,7 @@
+"use strict";
+const gases=[["He",2,[2],"#eee6cf"],["Ne",10,[2,8],"#ff8054"],["Ar",18,[2,8,8],"#c084fc"],["Kr",36,[2,8,18,8],"#86e2db"],["Xe",54,[2,8,18,18,8],"#86b9ff"]];
+if(typeof document==="undefined"){const a=require("node:assert/strict");for(const [s,z,n] of gases){a.equal(n.reduce((x,y)=>x+y,0),z);a.equal(n.at(-1),s==="He"?2:8);n.forEach((v,i)=>a.ok(v<=2*(i+1)**2));}a.deepEqual(gases.slice(1).map((g,i)=>g[1]-gases[i][1]),[8,8,18,18]);console.log("GA-021R structural parity PASS");}else{
+const c=document.getElementById("c"),ctx=c.getContext("2d"),stats=document.getElementById("stats");
+function draw(selected){ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle="#8295ab55";for(let i=0;i<9;i++){ctx.beginPath();ctx.ellipse(450,250,250+i*7,105+i*4,0,0,Math.PI*2);ctx.stroke();}
+gases.forEach(([s,z,shells,color],i)=>{const t=2*Math.PI*i/5-Math.PI/2,x=450+295*Math.cos(t),y=250+145*Math.sin(t);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=i===selected?2:1;shells.forEach((n,j)=>{const r=9+j*8;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.stroke();for(let k=0;k<n;k++){const a=k*2*Math.PI/n+j*.4;ctx.beginPath();ctx.arc(x+r*Math.cos(a),y+r*Math.sin(a),1.7,0,2*Math.PI);ctx.fill();}});ctx.font="18px monospace";ctx.fillText(s+" "+z,x-22,y+60);});const [s,z,n]=gases[selected];stats.textContent=s+" · Z="+z+" · Shell populations "+n.join(", ")+" · Closed valence "+n.at(-1);}
+gases.forEach(([s],i)=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>draw(i);document.getElementById("controls").appendChild(b);});draw(1);}

@@ -159,3 +159,30 @@ mod torus_tests{
  #[test]fn area_quadrature(){let tau=std::f64::consts::TAU;for major in [2.,3.,5.]{for minor in [0.5,1.,1.5]{let n=360;let area:f64=(0..n).map(|j|tau*minor*(major+minor*(tau*(f64::from(j)+0.5)/f64::from(n)).cos())*tau/f64::from(n)).sum();assert!((area-torus_measures(major,minor).unwrap().0).abs()<1e-10);}}}
  #[test]fn reject(){for (a,b) in [(1.,1.),(1.,2.),(2.,0.),(2.,-1.),(f64::NAN,1.),(f64::INFINITY,1.),(1e7,1.)]{assert!(torus_point(a,b,0.,0.).is_none());assert!(torus_measures(a,b).is_none());}assert!(torus_point(2.,1.,f64::INFINITY,0.).is_none());}
 }
+
+ // GA-011: Clifford torus in the unit three-sphere.
+pub fn clifford_point(u:f64,v:f64)->Option<[f64;4]>{
+ if !u.is_finite()||!v.is_finite(){return None}
+ let s=std::f64::consts::FRAC_1_SQRT_2;
+ Some([s*u.cos(),s*u.sin(),s*v.cos(),s*v.sin()])
+}
+#[cfg(test)]
+mod clifford_tests{
+ use super::*;
+ #[test]fn invariant_and_periodicity(){
+ let tau=std::f64::consts::TAU;
+ for i in 0..48{for j in 0..36{
+ let u=tau*f64::from(i)/48.;let v=tau*f64::from(j)/36.;
+ let p=clifford_point(u,v).unwrap();
+ assert!((p.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);
+ for q in [clifford_point(u+tau,v).unwrap(),clifford_point(u,v+tau).unwrap()]{
+ assert!((0..4).all(|k|(p[k]-q[k]).abs()<1e-12));}
+ for plane in 0..6{
+ let q=rotate4(p,plane,0.73).unwrap();
+ assert!((q.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);}
+ }}}
+ #[test]fn nonfinite_rejection(){
+ assert!(clifford_point(f64::NAN,0.).is_none());
+ assert!(clifford_point(0.,f64::INFINITY).is_none());
+ }
+}

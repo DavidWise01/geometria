@@ -783,3 +783,24 @@ mod quaternion_noble_tests{
  #[test]fn composition(){let s=0.5_f64.sqrt();let a=[s,s,0.,0.];let b=[s,0.,s,0.];assert_ne!(noble_qmul(a,b),noble_qmul(b,a));for j in [0,1,3,9]{let u=noble_quaternion_unitary(j,a).unwrap();let v=noble_quaternion_unitary(j,b).unwrap();close(&h_mul(&u,&v),&noble_quaternion_unitary(j,noble_qmul(a,b)).unwrap(),1e-9);close(&h_mul(&v,&u),&noble_quaternion_unitary(j,noble_qmul(b,a)).unwrap(),1e-9);}}
  #[test]fn rejection(){assert!(noble_qmatrix([0.;4]).is_none());assert!(noble_qmatrix([f64::NAN,0.,0.,0.]).is_none());assert!(noble_quaternion_unitary(5,[1.,0.,0.,0.]).is_none());}
 }
+
+// GA-032R: spin-half Hopf map in [Re alpha, Im alpha, Re beta, Im beta].
+pub fn noble_hopf(p:[f64;4])->Option<[f64;3]>{
+ let [a,b,c,d]=noble_qnorm(p)?;
+ Some([2.*(a*c+b*d),2.*(a*d-b*c),a*a+b*b-c*c-d*d])
+}
+pub fn noble_fiber(p:[f64;4],phi:f64)->Option<[f64;4]>{
+ if !phi.is_finite(){return None}let [a,b,c,d]=noble_qnorm(p)?;let(s,t)=phi.sin_cos();
+ Some([t*a-s*b,s*a+t*b,t*c-s*d,s*c+t*d])
+}
+pub fn noble_latitude_phase(theta:f64)->Option<f64>{
+ if !theta.is_finite()||!(0. ..=std::f64::consts::PI).contains(&theta){return None}
+ Some(-std::f64::consts::PI*(1.-theta.cos()))
+}
+#[cfg(test)]
+mod noble_hopf_tests{
+ use super::*;
+ #[test]fn fiber_grid(){for k in 0..=24{let theta=k as f64*std::f64::consts::PI/24.;for l in 0..=36{let az=l as f64*std::f64::consts::TAU/36.;let p=[(theta/2.).cos(),0.,(theta/2.).sin()*az.cos(),(theta/2.).sin()*az.sin()];let n=noble_hopf(p).unwrap();let expected=[theta.sin()*az.cos(),theta.sin()*az.sin(),theta.cos()];for i in 0..3{assert!((n[i]-expected[i]).abs()<1e-12);}for j in 0..=36{let q=noble_fiber(p,j as f64*std::f64::consts::TAU/36.).unwrap();let r=noble_hopf(q).unwrap();assert!((r.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);for i in 0..3{assert!((r[i]-n[i]).abs()<1e-12);}}}}}
+ #[test]fn quaternion_bridge(){for k in 0..=36{let t=k as f64*std::f64::consts::TAU/36.;let(s,c)=(t/2.).sin_cos();let q=[c,s/3.,2.*s/3.,2.*s/3.];let u=noble_quaternion_unitary(1,q).unwrap();let p=[u[1][1][0],u[1][1][1],u[0][1][0],u[0][1][1]];let n=noble_hopf(p).unwrap();let r=noble_qmatrix(q).unwrap();for i in 0..3{assert!((n[i]-r[i][2]).abs()<1e-9);}}}
+ #[test]fn geometric_phase(){for k in 0..=24{let t=k as f64*std::f64::consts::PI/24.;let a=(t/2.).cos().powi(2);let b=(t/2.).sin().powi(2);let step=std::f64::consts::TAU/4096.;let discrete=-4096.*(b*step.sin()).atan2(a+b*step.cos());assert!((discrete-noble_latitude_phase(t).unwrap()).abs()<1e-6);}assert!(noble_hopf([0.;4]).is_none());assert!(noble_fiber([1.,0.,0.,0.],f64::NAN).is_none());assert!(noble_latitude_phase(-1.).is_none());}
+}

@@ -589,3 +589,26 @@ mod isotope_tests{
  #[test]fn register(){assert_eq!(NOBLE_ISOTOPES.iter().filter(|r|!r.3).count(),20);assert_eq!(NOBLE_ISOTOPES.iter().filter(|r|r.2>0).count(),5);for (z,a,s,d) in NOBLE_ISOTOPES{assert_eq!(noble_isotope(z,a),Some((a-z,s,d)));assert_eq!(a%2,s%2);assert!(NOBLE_GAS_CORE.iter().any(|r|r.1==z));}}
  #[test]fn exclusions(){for (z,a) in [(36,78),(54,124),(54,136)]{assert!(noble_isotope(z,a).unwrap().2);}assert!(noble_isotope(86,222).is_none());assert!(noble_isotope(10,19).is_none());}
 }
+
+// GA-024R: dimensionless angular momentum, twice-spin integer encoding.
+pub fn spin_levels(two_i:u8)->Option<Vec<i16>>{
+ if two_i>9{return None}let j=i16::from(two_i);
+ Some((-j..=j).step_by(2).collect())
+}
+pub fn spin_raise(two_i:u8,two_m:i16)->Option<f64>{
+ if !spin_levels(two_i)?.contains(&two_m){return None}
+ let i=f64::from(two_i)/2.;let m=f64::from(two_m)/2.;
+ Some(((i-m)*(i+m+1.)).sqrt())
+}
+#[cfg(test)]
+mod nuclear_spin_tests{
+ use super::*;
+ #[test]fn direct_sum(){assert_eq!(NOBLE_ISOTOPES.iter().filter(|r|r.2>0&&!r.3).map(|r|usize::from(r.2)+1).sum::<usize>(),22);}
+ #[test]fn casimir_and_commutator(){
+ for j in [0,1,3,9]{let levels=spin_levels(j).unwrap();let i=f64::from(j)/2.;
+ for (k,&n) in levels.iter().enumerate(){let m=f64::from(n)/2.;let up=spin_raise(j,n).unwrap().powi(2);let down=if k==0{0.}else{spin_raise(j,levels[k-1]).unwrap().powi(2)};
+ assert!((down-up-2.*m).abs()<1e-12);
+ assert!((m*m+(up+down)/2.-i*(i+1.)).abs()<1e-12);
+ }}}
+ #[test]fn rejection(){assert!(spin_levels(10).is_none());assert!(spin_raise(1,0).is_none());assert!(spin_raise(3,5).is_none());}
+}

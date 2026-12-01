@@ -915,5 +915,24 @@ mod noble_ancestry_tests{
  use super::*;
  #[test]fn divisor_orders(){let expected=[(2,3),(3,4),(4,3),(6,12),(8,6),(9,12),(12,12),(16,12),(18,12),(24,12),(36,12),(48,12),(72,12),(144,12)];assert_eq!(noble_recurrence_gcd(12),Some(144));for n in 2..=256{assert_eq!(noble_recurrence_gcd(12).unwrap()%u128::from(n)==0,noble_matrix_order(n).is_some_and(|k|12%k==0));}for (n,k) in expected{assert_eq!(noble_matrix_order(n),Some(k));let c=noble_cat_cycles(n).unwrap();assert_eq!(c.iter().map(|(l,m)|l*m).sum::<u32>(),n*n);let gcd=|mut x:u32,mut y:u32|{while y!=0{let z=x%y;x=y;y=z;}x};assert_eq!(c.iter().fold(1,|a,(l,_)|a/gcd(a,*l)*l),k);}}
  #[test]fn certificate_grid(){for k in 1..=36{let g=noble_recurrence_gcd(k).unwrap();for n in 2..=256{assert_eq!(g%u128::from(n)==0,k%noble_matrix_order(n).unwrap()==0);}}}
- #[test]fn rejection(){assert!(noble_matrix_order(1).is_none());assert!(noble_matrix_order(257).is_none());assert!(noble_recurrence_gcd(0).is_none());assert!(noble_recurrence_gcd(90).is_none());}
+ #[test]fn rejection(){assert!(noble_matrix_order(1).is_none());assert!(noble_matrix_order(257).is_none());assert!(noble_recurrence_gcd(0).is_none());assert!(noble_recurrence_gcd(90).is_some());assert!(noble_recurrence_gcd(91).is_none());}
+}
+
+// GA-039R: coprime CRT reconstruction for bounded modular domains.
+pub fn noble_crt(a:u32,b:u32,m:u32,n:u32)->Option<u32>{
+ if m<2||n<2||m>256||n>256||a>=m||b>=n{return None}
+ let(mut x,mut y)=(m,n);while y!=0{let r=x%y;x=y;y=r;}if x!=1{return None}
+ (0..n).map(|k|a+m*k).find(|v|v%n==b)
+}
+pub fn noble_crt_cycle_product(a:&[(u32,u32)],b:&[(u32,u32)])->Option<Vec<(u32,u32)>>{
+ let mut out=std::collections::BTreeMap::new();
+ for &(p,c) in a{for &(q,d) in b{if p==0||q==0||c==0||d==0{return None}let(mut x,mut y)=(p,q);while y!=0{let r=x%y;x=y;y=r;}let l=(p/x).checked_mul(q)?;let k=x.checked_mul(c)?.checked_mul(d)?;let v=out.entry(l).or_insert(0u32);*v=(*v).checked_add(k)?;}}
+ Some(out.into_iter().collect())
+}
+#[cfg(test)]
+mod noble_prime_tests{
+ use super::*;
+ #[test]fn reconstruction(){for x in 0..144{for y in 0..144{let p=[x,y];let a=noble_cat(16,[x%16,y%16],false).unwrap();let b=noble_cat(9,[x%9,y%9],false).unwrap();assert_eq!(noble_crt(x%16,x%9,16,9),Some(x));assert_eq!(noble_crt(y%16,y%9,16,9),Some(y));assert_eq!([noble_crt(a[0],b[0],16,9).unwrap(),noble_crt(a[1],b[1],16,9).unwrap()],noble_cat(144,p,false).unwrap());}}}
+ #[test]fn cycle_product(){let a=noble_cat_cycles(16).unwrap();let b=noble_cat_cycles(9).unwrap();let c=noble_crt_cycle_product(&a,&b).unwrap();assert_eq!(c,vec![(1,1),(3,5),(4,2),(6,8),(12,1722)]);assert_eq!(c,noble_cat_cycles(144).unwrap());assert_eq!(c.iter().map(|(l,k)|l*k).sum::<u32>(),20736);}
+ #[test]fn rejection(){assert!(noble_crt(0,0,4,6).is_none());assert!(noble_crt(16,0,16,9).is_none());assert!(noble_crt_cycle_product(&[(0,1)],&[(1,1)]).is_none());}
 }

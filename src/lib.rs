@@ -255,3 +255,41 @@ mod quaternion_tests{
  }
  #[test]fn rejection(){assert!(quaternion_rotate([0.;4],[1.,0.,0.]).is_none());assert!(quaternion_rotate([1.,0.,0.,0.],[f64::NAN,0.,0.]).is_none());}
 }
+
+ // GA-014: complex spinor [Re alpha, Im alpha, Re beta, Im beta].
+pub fn bloch_vector(p:[f64;4])->Option<[f64;3]>{
+ let [x,y,z]=hopf_map(p)?;Some([x,-y,z])
+}
+pub fn spinor_apply(q:Quaternion,p:[f64;4])->Option<[f64;4]>{
+ bloch_vector(p)?;
+ quaternion_rotate(q,[1.,0.,0.])?;
+ let [w,x,y,z]=q;let [a,b,c,d]=p;
+ Some([w*a+z*b-y*c+x*d,w*b-z*a-y*d-x*c,
+ y*a+x*b+w*c-z*d,y*b-x*a+w*d+z*c])
+}
+#[cfg(test)]
+mod spinor_tests{
+ use super::*;
+ #[test]fn quaternion_matrix_parity(){
+ let tau=std::f64::consts::TAU;
+ for polar in 0..=12{for longitude in 0..24{
+ let p=hopf_fiber(std::f64::consts::PI*f64::from(polar)/12.,tau*f64::from(longitude)/24.,0.3).unwrap();
+ let b=bloch_vector(p).unwrap();
+ for axis in 0..3{for step in 0..=24{
+ let t=tau*f64::from(step)/24.;let mut q=[t.cos(),0.,0.,0.];q[axis+1]=t.sin();
+ let s=spinor_apply(q,p).unwrap();let v=bloch_vector(s).unwrap();
+ let r=quaternion_rotate(q,b).unwrap();
+ assert!((0..3).all(|i|(v[i]-r[i]).abs()<1e-12));
+ let neg=spinor_apply(q.map(|x|-x),p).unwrap();
+ assert!((0..4).all(|i|(s[i]+neg[i]).abs()<1e-12));
+ }}}}
+ }
+ #[test]fn phase_invariance(){
+ for j in 0..360{
+ let t=f64::from(j).to_radians();
+ let a=bloch_vector(hopf_fiber(1.2,0.7,t).unwrap()).unwrap();
+ let b=bloch_vector(hopf_fiber(1.2,0.7,0.).unwrap()).unwrap();
+ assert!((0..3).all(|i|(a[i]-b[i]).abs()<1e-12));
+ }}
+ #[test]fn reject_invalid(){assert!(spinor_apply([0.;4],[1.,0.,0.,0.]).is_none());assert!(bloch_vector([0.;4]).is_none());assert!(spinor_apply([1.,0.,0.,0.],[f64::NAN;4]).is_none());}
+}

@@ -844,3 +844,16 @@ mod noble_winding_tests{
  #[test]fn recurrence_grid(){for p in -10..=10{for q in -10..=10{let(g,d,full,rel)=noble_winding(p,q).unwrap();assert_eq!(d,q-p);if g>0{assert_eq!(p%g as i32,0);assert_eq!(q%g as i32,0);for k in 1..=p.unsigned_abs().max(q.unsigned_abs()){if p%k as i32==0&&q%k as i32==0{assert!(k<=g);}}}for j in 0..36{let t=j as f64*std::f64::consts::TAU/36.;let s=noble_winding_state(p,q,t).unwrap();let n=noble_hopf(s).unwrap();assert!((n[0]-(f64::from(d)*t).cos()).abs()<1e-12);assert!((n[1]-(f64::from(d)*t).sin()).abs()<1e-12);assert!(n[2].abs()<1e-12);if let Some(x)=full{let a=noble_winding_state(p,q,t+x).unwrap();for i in 0..4{assert!((a[i]-s[i]).abs()<1e-12);}}if let Some(x)=rel{let a=noble_hopf(noble_winding_state(p,q,t+x).unwrap()).unwrap();for i in 0..3{assert!((a[i]-n[i]).abs()<1e-12);}}}}}}
  #[test]fn stationary_and_bounds(){assert_eq!(noble_winding(0,0),Some((0,0,None,None)));assert_eq!(noble_winding(1,1).unwrap().3,None);assert_eq!(noble_winding(3,9).unwrap().0,3);assert!(noble_winding(37,0).is_none());assert!(noble_winding_state(1,1,f64::NAN).is_none());}
 }
+
+// GA-035R: exact bounded oriented intersection in H_1(T^2;Z).
+pub fn noble_intersection(a:[i32;2],b:[i32;2])->Option<i64>{
+ if a.iter().chain(b.iter()).any(|x|!(-36..=36).contains(x)){return None}
+ Some(i64::from(a[0])*i64::from(b[1])-i64::from(a[1])*i64::from(b[0]))
+}
+#[cfg(test)]
+mod noble_homology_tests{
+ use super::*;
+ #[test]fn antisymmetric_grid(){for p in -10..=10{for q in -10..=10{for r in -10..=10{for s in -10..=10{let a=[p,q];let b=[r,s];let k=noble_intersection(a,b).unwrap();assert_eq!(k,-noble_intersection(b,a).unwrap());assert_eq!(noble_intersection(a,a),Some(0));assert_eq!(noble_intersection([1,1],b),Some(i64::from(s-r)));assert_eq!(noble_intersection([-p,-q],b),Some(-k));assert_eq!(noble_intersection([p+q,q],[r+s,s]),Some(k));assert_eq!(noble_intersection([q,p],[s,r]),Some(-k));}}}}}
+ #[test]fn bilinear_grid(){for p in -2..=2{for q in -2..=2{for r in -2..=2{for s in -2..=2{for t in -2..=2{for u in -2..=2{let a=[p,q];let b=[r,s];let c=[t,u];assert_eq!(noble_intersection([p+r,q+s],c).unwrap(),noble_intersection(a,c).unwrap()+noble_intersection(b,c).unwrap());assert_eq!(noble_intersection(a,[r+t,s+u]).unwrap(),noble_intersection(a,b).unwrap()+noble_intersection(a,c).unwrap());}}}}}}}
+ #[test]fn bounds(){assert_eq!(noble_intersection([36,-36],[36,36]),Some(2592));assert!(noble_intersection([37,0],[1,1]).is_none());assert!(noble_intersection([1,1],[i32::MIN,0]).is_none());}
+}

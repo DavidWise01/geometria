@@ -478,3 +478,35 @@ mod witness_tests {
  assert!(verify_temporal(b.records(),changed));
  }
 }
+
+ // GA-020: strict read-only canonical receipt import.
+fn custody_u64(s:&str)->Option<u64>{
+ let n=s.parse::<u64>().ok()?;
+ if n.to_string()!=s{return None}Some(n)
+}
+fn custody_hex(s:&str)->Option<[u8;32]>{
+ if s.len()!=64||!s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b)){return None}
+ let mut out=[0;32];for (i,b) in out.iter_mut().enumerate(){*b=u8::from_str_radix(&s[i*2..i*2+2],16).ok()?;}Some(out)
+}
+pub fn verify_custody(input:&str,head:&str)->bool{
+ if input.len()>131072{return false}
+ let Some(expected)=custody_hex(head) else{return false};
+ let mut records=Vec::new();
+ let body=input.strip_suffix('\n').unwrap_or(input);
+ if !body.is_empty(){for line in body.split('\n'){
+ if records.len()>=1024{return false}
+ let fields:Vec<_>=line.split(' ').collect();if fields.len()!=3{return false}
+ let (Some(seq),Some(tick),Some(digest))=(custody_u64(fields[0]),custody_u64(fields[1]),custody_hex(fields[2])) else{return false};
+ records.push(TemporalReceipt{seq,tick,digest});
+ }}
+ verify_temporal(&records,expected)
+}
+#[cfg(test)]
+mod custody_tests{
+ use super::*;
+ const FIX:&str=include_str!("../witness-fixtures.txt");
+ const HEAD:&str="88630bf9e44789cb7407f9fa6ed1f2c6ffb3d5f74ccdad4fcb30c6d241edf786";
+ #[test]fn canonical_import(){assert!(verify_custody(FIX,HEAD));assert!(verify_custody(FIX.trim_end(),HEAD));assert!(verify_custody("",&"00".repeat(32)));}
+ #[test]fn malformed(){for s in [FIX.replacen("1 0 ","01 0 ",1),FIX.replacen("1 0 ","1 +0 ",1),FIX.replacen("1 0 ","1  0 ",1),FIX.replacen("1 0 ","1 1 ",1),FIX.to_uppercase(),format!("{FIX}\n"),"x".repeat(131073)]{assert!(!verify_custody(&s,HEAD));}}
+ #[test]fn external_head(){assert!(!verify_custody(FIX,&"00".repeat(32)));assert!(!verify_custody(FIX.lines().take(5).collect::<Vec<_>>().join("\n").as_str(),HEAD));assert!(!verify_custody(FIX,"invalid"));}
+}

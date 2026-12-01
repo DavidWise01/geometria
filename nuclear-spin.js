@@ -1,0 +1,8 @@
+"use strict";
+const data=[["He-3",1],["Ne-21",3],["Kr-83",9],["Xe-129",1],["Xe-131",3],["Ar-40",0]];
+const levels=j=>Array.from({length:j+1},(_,k)=>-j/2+k);
+const raise=(i,m)=>Math.sqrt((i-m)*(i+m+1));
+if(typeof document==="undefined"){const a=require("node:assert/strict");a.equal(data.slice(0,5).reduce((s,r)=>s+r[1]+1,0),22);for(const [,j] of data){const i=j/2;for(const m of levels(j)){const u=raise(i,m)**2,d=m===-i?0:raise(i,m-1)**2;a.ok(Math.abs(d-u-2*m)<1e-12);a.ok(Math.abs(m*m+(u+d)/2-i*(i+1))<1e-12);}}console.log("GA-024R spin algebra PASS");}else{
+const c=document.getElementById("c"),ctx=c.getContext("2d"),e=document.getElementById("isotope"),f=document.getElementById("field"),stats=document.getElementById("stats");data.forEach(([s],j)=>e.add(new Option(s,j)));e.value="2";
+function draw(){const [s,j]=data[Number(e.value)],i=j/2,B=Number(f.value)/100;ctx.clearRect(0,0,900,520);ctx.font="18px monospace";ctx.textAlign="left";ctx.fillStyle="#b9c9db";ctx.fillText("ZERO FIELD",80,50);ctx.fillText("NORMALIZED ZEEMAN LEVELS",470,50);for(const m of levels(j)){const y=260+45*m*B;ctx.strokeStyle="#8998aa88";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(260,260);ctx.lineTo(530,y);ctx.stroke();ctx.strokeStyle=m<0?"#c084fc":m>0?"#ffad58":"#6ef5df";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(530,y);ctx.lineTo(740,y);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.fillText("m="+m,750,260+45*m*(B===0?1:B)+5);}ctx.strokeStyle="#b9c9db";ctx.beginPath();ctx.moveTo(80,260);ctx.lineTo(260,260);ctx.stroke();stats.textContent=s+" · I="+i+" · dimension "+(j+1)+" · Casimir "+(i*(i+1))+" · normalized field "+B.toFixed(2);}
+e.onchange=draw;f.oninput=draw;draw();}

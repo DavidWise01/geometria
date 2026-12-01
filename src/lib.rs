@@ -689,3 +689,38 @@ mod efg_tests{
  }}}}}}
  #[test]fn rejection(){assert!(efg_tensor([f64::NAN,0.,0.,0.,0.]).is_none());assert!(efg_tensor([101.,0.,0.,0.,0.]).is_none());let v=efg_tensor([0.;5]).unwrap();assert!(efg_rotate(v,3,0.).is_none());assert!(efg_rotate(v,0,f64::INFINITY).is_none());}
 }
+
+// GA-029R: complex Hermitian quadrupole Hamiltonian, [real, imaginary].
+pub type HComplex=[f64;2];
+pub type HMatrix=Vec<Vec<HComplex>>;
+fn h_mul(a:&HMatrix,b:&HMatrix)->HMatrix{
+ let n=a.len();let mut c=vec![vec![[0.;2];n];n];
+ for i in 0..n{for k in 0..n{for j in 0..n{
+ let [x,y]=a[i][k];let [u,v]=b[k][j];c[i][j][0]+=x*u-y*v;c[i][j][1]+=x*v+y*u;
+ }}}c
+}
+pub fn noble_hamiltonian(two_i:u8,v:EfgTensor)->Option<HMatrix>{
+ if ![0,1,3,9].contains(&two_i)||v.iter().flatten().any(|x|!x.is_finite()||x.abs()>1000.){return None}
+ if (v[0][0]+v[1][1]+v[2][2]).abs()>1e-10{return None}
+ for i in 0..3{for j in 0..3{if (v[i][j]-v[j][i]).abs()>1e-10{return None}}}
+ let levels=spin_levels(two_i)?;let n=levels.len();let mut j=vec![vec![vec![[0.;2];n];n];3];
+ for (k,&m) in levels.iter().enumerate(){j[2][k][k][0]=f64::from(m)/2.;if k+1<n{let a=spin_raise(two_i,m)?/2.;j[0][k+1][k][0]=a;j[0][k][k+1][0]=a;j[1][k+1][k][1]=-a;j[1][k][k+1][1]=a;}}
+ let mut h=vec![vec![[0.;2];n];n];
+ for a in 0..3{for b in 0..3{let p=h_mul(&j[a],&j[b]);let q=h_mul(&j[b],&j[a]);for x in 0..n{for y in 0..n{for k in 0..2{h[x][y][k]+=v[a][b]*(p[x][y][k]+q[x][y][k])/2.;}}}}}
+ Some(h)
+}
+pub fn h_trace_powers(h:&HMatrix)->Vec<f64>{
+ let mut p=h.clone();let mut out=Vec::new();for k in 1..=h.len(){out.push((0..h.len()).map(|i|p[i][i][0]).sum());if k<h.len(){p=h_mul(&p,h);}}out
+}
+#[cfg(test)]
+mod noble_h_tests{
+ use super::*;
+ #[test]fn axial_and_controls(){let v=efg_tensor([-1.,-1.,0.,0.,0.]).unwrap();for j in [1,3,9]{let h=noble_hamiltonian(j,v).unwrap();let q=quadrupole_levels(j).unwrap();for a in 0..h.len(){for b in 0..h.len(){assert!((h[a][b][0]-if a==b{q[a].1 as f64/4.}else{0.}).abs()<1e-12);assert!(h[a][b][1].abs()<1e-12);}}}assert_eq!(noble_hamiltonian(0,v).unwrap(),vec![vec![[0.,0.]]]);}
+ #[test]fn covariance(){for j in [0,1,3,9]{for a in -1..=1{for b in -1..=1{for c in -1..=1{for d in -1..=1{for e in -1..=1{
+ let v=efg_tensor([a as f64,b as f64,c as f64,d as f64,e as f64]).unwrap();let h=noble_hamiltonian(j,v).unwrap();let n=h.len();let scale=h.iter().flatten().map(|z|z[0]*z[0]+z[1]*z[1]).sum::<f64>().sqrt().max(1.);
+ let normalize=|mut m:HMatrix|{for z in m.iter_mut().flatten(){z[0]/=scale;z[1]/=scale;}m};
+ let p=h_trace_powers(&normalize(h));
+ for axis in 0..3{for k in 0..=4{let q=noble_hamiltonian(j,efg_rotate(v,axis,k as f64*std::f64::consts::PI/4.).unwrap()).unwrap();for x in 0..n{for y in 0..n{assert!((q[x][y][0]-q[y][x][0]).abs()<1e-10);assert!((q[x][y][1]+q[y][x][1]).abs()<1e-10);}}let r=h_trace_powers(&normalize(q));assert!(r[0].abs()<1e-10);for i in 0..n{assert!((r[i]-p[i]).abs()<1e-9);}if j<=1{assert!(scale<=1.);assert!(r[1.min(n-1)].abs()<1e-10);}}}
+ }}}}}}}
+ #[test]fn rejection(){assert!(noble_hamiltonian(5,[[0.;3];3]).is_none());assert!(noble_hamiltonian(3,[[1.;3];3]).is_none());assert!(noble_hamiltonian(3,[[0.,1.,0.],[0.,0.,0.],[0.,0.,0.]]).is_none());}
+}

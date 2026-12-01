@@ -455,3 +455,26 @@ mod memory_tests{
  assert_eq!(a.records(),b.records());assert!(verify_temporal(a.records(),b.records()[4].digest));
  }
 }
+
+#[cfg(test)]
+mod witness_tests {
+ use super::*;
+ #[test] fn frozen_fixture_parity(){
+ let mut ledger=TemporalLedger::default();
+ for line in include_str!("../witness-fixtures.txt").lines(){
+ let fields:Vec<_>=line.split_whitespace().collect();
+ let seq:u64=fields[0].parse().unwrap();let tick:u64=fields[1].parse().unwrap();
+ let r=ledger.append(tick).unwrap();assert_eq!(r.seq,seq);
+ let hex=r.digest.iter().map(|b|format!("{b:02x}")).collect::<Vec<_>>().join("");
+ assert_eq!(hex,fields[2]);
+ }}
+ #[test] fn coordinated_repin(){
+ let mut a=TemporalLedger::default();let mut b=TemporalLedger::default();
+ for t in [0,1,9]{a.append(t).unwrap();}
+ for t in [0,2,9]{b.append(t).unwrap();}
+ let head=a.records()[2].digest;let changed=b.records()[2].digest;
+ assert!(verify_temporal(a.records(),head));
+ assert!(!verify_temporal(b.records(),head));
+ assert!(verify_temporal(b.records(),changed));
+ }
+}

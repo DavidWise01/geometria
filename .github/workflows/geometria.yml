@@ -17,12 +17,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test
-      - run: python witness.py && node witness.js && node custody.js
+      - run: python witness.py && node witness.js && node custody.js && node noble.js
       - run: node --check lab.js && node --check square.js && node --check cube.js && node --check tesseract.js && node --check torus.js && node --check clifford.js && node --check hopf.js && node --check quaternion.js && node --check spinor.js && node --check entanglement.js && node --check chrome.js && node --check temporal.js && node --check memory.js
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
-          cp index.html fibonacci.html square.html cube.html tesseract.html lab.js square.js cube.js tesseract.js torus.js clifford.html clifford.js hopf.html hopf.js quaternion.html quaternion.js spinor.html spinor.js entanglement.html entanglement.js chrome.html chrome.js temporal.html temporal.js memory.html memory.js witness.html witness.js witness-fixtures.txt custody.html custody.js site/
+          cp index.html fibonacci.html square.html cube.html tesseract.html lab.js square.js cube.js tesseract.js torus.js clifford.html clifford.js hopf.html hopf.js quaternion.html quaternion.js spinor.html spinor.js entanglement.html entanglement.js chrome.html chrome.js temporal.html temporal.js memory.html memory.js witness.html witness.js witness-fixtures.txt custody.html custody.js noble.html noble.js site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

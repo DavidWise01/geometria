@@ -804,3 +804,26 @@ mod noble_hopf_tests{
  #[test]fn quaternion_bridge(){for k in 0..=36{let t=k as f64*std::f64::consts::TAU/36.;let(s,c)=(t/2.).sin_cos();let q=[c,s/3.,2.*s/3.,2.*s/3.];let u=noble_quaternion_unitary(1,q).unwrap();let p=[u[1][1][0],u[1][1][1],u[0][1][0],u[0][1][1]];let n=noble_hopf(p).unwrap();let r=noble_qmatrix(q).unwrap();for i in 0..3{assert!((n[i]-r[i][2]).abs()<1e-9);}}}
  #[test]fn geometric_phase(){for k in 0..=24{let t=k as f64*std::f64::consts::PI/24.;let a=(t/2.).cos().powi(2);let b=(t/2.).sin().powi(2);let step=std::f64::consts::TAU/4096.;let discrete=-4096.*(b*step.sin()).atan2(a+b*step.cos());assert!((discrete-noble_latitude_phase(t).unwrap()).abs()<1e-6);}assert!(noble_hopf([0.;4]).is_none());assert!(noble_fiber([1.,0.,0.,0.],f64::NAN).is_none());assert!(noble_latitude_phase(-1.).is_none());}
 }
+
+// GA-033R: equal-amplitude Clifford torus and ideal equatorial analyzer.
+pub fn noble_clifford(u:f64,v:f64)->Option<[f64;4]>{
+ if !u.is_finite()||!v.is_finite()||u.abs()>1e6||v.abs()>1e6{return None}
+ let s=std::f64::consts::FRAC_1_SQRT_2;
+ Some([s*u.cos(),s*u.sin(),s*v.cos(),s*v.sin()])
+}
+pub fn noble_clifford_probability(u:f64,v:f64,a:f64)->Option<f64>{
+ if !a.is_finite()||a.abs()>1e6{return None}
+ let n=noble_hopf(noble_clifford(u,v)?)?;
+ Some(((1.+n[0]*a.cos()+n[1]*a.sin())/2.).clamp(0.,1.))
+}
+#[cfg(test)]
+mod noble_clifford_tests{
+ use super::*;
+ #[test]fn periodicity(){let tau=std::f64::consts::TAU;for i in 0..36{for j in 0..36{
+ let u=i as f64*tau/36.;let v=j as f64*tau/36.;let p=noble_clifford(u,v).unwrap();let n=noble_hopf(p).unwrap();
+ let q=noble_clifford(u+tau,v-tau).unwrap();for k in 0..4{assert!((p[k]-q[k]).abs()<1e-12);}
+ for l in 0..36{let t=l as f64*tau/36.;let r=noble_hopf(noble_clifford(u+t,v+t).unwrap()).unwrap();for k in 0..3{assert!((r[k]-n[k]).abs()<1e-12);}let prob=noble_clifford_probability(u,v,t).unwrap();assert!((prob-(1.+(v-u-t).cos())/2.).abs()<1e-12);}
+ assert!(n[2].abs()<1e-12);assert!((n[0]-(v-u).cos()).abs()<1e-12);assert!((n[1]-(v-u).sin()).abs()<1e-12);
+ }}}
+ #[test]fn shadow_and_rejection(){let p=noble_clifford(0.3,0.7).unwrap();let q=noble_clifford(0.3+std::f64::consts::PI,0.7+std::f64::consts::PI).unwrap();for k in 0..4{assert!((p[k]+q[k]).abs()<1e-12);}assert!(noble_clifford(f64::NAN,0.).is_none());assert!(noble_clifford_probability(0.,0.,f64::INFINITY).is_none());}
+}

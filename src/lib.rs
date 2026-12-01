@@ -293,3 +293,33 @@ mod spinor_tests{
  }}
  #[test]fn reject_invalid(){assert!(spinor_apply([0.;4],[1.,0.,0.,0.]).is_none());assert!(bloch_vector([0.;4]).is_none());assert!(spinor_apply([1.,0.,0.,0.],[f64::NAN;4]).is_none());}
 }
+
+ // GA-015: pure two-qubit amplitudes, each [real,imaginary].
+pub type TwoQubit=[[f64;2];4];
+pub fn entanglement(p:TwoQubit)->Option<(f64,f64)>{
+ if p.iter().flatten().any(|x|!x.is_finite()||x.abs()>1.000000000001){return None}
+ let norm=p.iter().flatten().map(|x|x*x).sum::<f64>();
+ if (norm-1.).abs()>1e-12{return None}
+ let [a,b,c,d]=p;
+ let mul=|x:[f64;2],y:[f64;2]|[x[0]*y[0]-x[1]*y[1],x[0]*y[1]+x[1]*y[0]];
+ let ad=mul(a,d);let bc=mul(b,c);
+ let concurrence=2.*(ad[0]-bc[0]).hypot(ad[1]-bc[1])/norm;
+ let na=a[0]*a[0]+a[1]*a[1]+b[0]*b[0]+b[1]*b[1];
+ let nb=c[0]*c[0]+c[1]*c[1]+d[0]*d[0]+d[1]*d[1];
+ let re=a[0]*c[0]+a[1]*c[1]+b[0]*d[0]+b[1]*d[1];
+ let im=a[1]*c[0]-a[0]*c[1]+b[1]*d[0]-b[0]*d[1];
+ Some((concurrence,(na*na+nb*nb+2.*(re*re+im*im))/(norm*norm)))
+}
+#[cfg(test)]
+mod entanglement_tests{
+ use super::*;
+ #[test]fn schmidt_grid(){
+ for i in 0..=90{for j in 0..360{
+ let t=f64::from(i).to_radians();let p=f64::from(j).to_radians();
+ let (c,r)=entanglement([[t.cos(),0.],[0.;2],[0.;2],[t.sin()*p.cos(),t.sin()*p.sin()]]).unwrap();
+ assert!((c-(2.*t).sin()).abs()<1e-12);assert!((r-(1.-c*c/2.)).abs()<1e-12);
+ }}}
+ #[test]fn bell_states(){let s=std::f64::consts::FRAC_1_SQRT_2;for sign in [-1.,1.]{for p in [[[s,0.],[0.;2],[0.;2],[sign*s,0.]],[[0.;2],[s,0.],[sign*s,0.],[0.;2]]]{let(c,r)=entanglement(p).unwrap();assert!((c-1.).abs()<1e-12);assert!((r-0.5).abs()<1e-12);}}}
+ #[test]fn product_states(){for i in 0..=18{for j in 0..=18{let a=f64::from(i)*0.1;let b=f64::from(j)*0.1;let p=[[a.cos()*b.cos(),0.],[a.cos()*b.sin(),0.],[a.sin()*b.cos(),0.],[a.sin()*b.sin(),0.]];let(c,r)=entanglement(p).unwrap();assert!(c.abs()<1e-12);assert!((r-1.).abs()<1e-12);}}}
+ #[test]fn rejection(){assert!(entanglement([[0.;2];4]).is_none());assert!(entanglement([[f64::NAN;2];4]).is_none());assert!(entanglement([[f64::MAX;2];4]).is_none());}
+}

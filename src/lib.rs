@@ -746,3 +746,40 @@ mod unitary_tests{
  #[test]fn covariance(){for j in [0,1,3,9]{for axis in 0..3{for k in 0..=8{let t=k as f64*std::f64::consts::PI/4.;let u=noble_unitary(j,axis,t).unwrap();for p in [[1.,-1.,0.3,0.5,-0.2],[-1.,-1.,0.,0.,0.],[0.,0.,1.,1.,1.]]{let v=efg_tensor(p).unwrap();let h=noble_hamiltonian(j,v).unwrap();let q=noble_hamiltonian(j,efg_rotate(v,axis,t).unwrap()).unwrap();close(&h_mul(&h_mul(&u,&h),&hu_dagger(&u)),&q,1e-8);}}}}}
  #[test]fn rejection(){assert!(noble_unitary(5,0,0.).is_none());assert!(noble_unitary(1,3,0.).is_none());assert!(noble_unitary(1,0,f64::NAN).is_none());}
 }
+
+// GA-031R: signed unit quaternion, active rotation convention.
+pub fn noble_qmul(a:[f64;4],b:[f64;4])->[f64;4]{
+ let [w,x,y,z]=a;let [v,p,q,r]=b;
+ [w*v-x*p-y*q-z*r,w*p+x*v+y*r-z*q,w*q-x*r+y*v+z*p,w*r+x*q-y*p+z*v]
+}
+fn noble_qnorm(q:[f64;4])->Option<[f64;4]>{
+ if q.iter().any(|x|!x.is_finite()){return None}
+ let n=q.iter().map(|x|x*x).sum::<f64>().sqrt();
+ if !n.is_finite()||(n-1.).abs()>1e-10{return None}Some(q.map(|x|x/n))
+}
+pub fn noble_qmatrix(q:[f64;4])->Option<EfgTensor>{
+ let [w,x,y,z]=noble_qnorm(q)?;
+ Some([[1.-2.*(y*y+z*z),2.*(x*y-w*z),2.*(x*z+w*y)],
+ [2.*(x*y+w*z),1.-2.*(x*x+z*z),2.*(y*z-w*x)],
+ [2.*(x*z-w*y),2.*(y*z+w*x),1.-2.*(x*x+y*y)]])
+}
+pub fn noble_quaternion_unitary(j:u8,q:[f64;4])->Option<HMatrix>{
+ if ![0,1,3,9].contains(&j){return None}
+ let [w,x,y,z]=noble_qnorm(q)?;let s=x.hypot(y).hypot(z);
+ if s==0.{let mut u=hu_identity(j as usize+1);if w<0.&&j%2==1{for i in 0..u.len(){u[i][i][0]=-1.;}}return Some(u)}
+ let t=2.*s.atan2(w)/1024.;let n=j as usize+1;let mut a=vec![vec![[0.;2];n];n];
+ for (k,m) in spin_levels(j)?.into_iter().enumerate(){a[k][k][1]=-t*(z/s)*f64::from(m)/2.;if k+1<n{let c=t*spin_raise(j,m)?/2.;a[k+1][k]=[-c*(y/s),-c*(x/s)];a[k][k+1]=[c*(y/s),-c*(x/s)];}}
+ let mut u=hu_identity(n);let mut term=u.clone();for k in 1..=18{term=h_mul(&term,&a);for i in 0..n{for l in 0..n{for p in 0..2{term[i][l][p]/=k as f64;u[i][l][p]+=term[i][l][p];}}}}
+ for _ in 0..10{u=h_mul(&u,&u);}Some(u)
+}
+#[cfg(test)]
+mod quaternion_noble_tests{
+ use super::*;
+ fn close(a:&HMatrix,b:&HMatrix,tol:f64){for i in 0..a.len(){for j in 0..a.len(){for k in 0..2{assert!((a[i][j][k]-b[i][j][k]).abs()<tol);}}}}
+ #[test]fn arbitrary_axis(){for j in [0,1,3,9]{for axis in [[1.,2.,3.],[-2.,1.,4.],[0.,0.,1.],[1.,0.,0.],[0.,1.,0.]]{let n=axis.iter().map(|x|x*x).sum::<f64>().sqrt();for k in 0..=16{let t=k as f64*std::f64::consts::PI/8.;let(s,c)=(t/2.).sin_cos();let q=[c,s*axis[0]/n,s*axis[1]/n,s*axis[2]/n];let u=noble_quaternion_unitary(j,q).unwrap();let mut shadow=u.clone();if j%2==1{for z in shadow.iter_mut().flatten(){*z=z.map(|x|-x);}}close(&noble_quaternion_unitary(j,q.map(|x|-x)).unwrap(),&shadow,1e-9);close(&h_mul(&u,&hu_dagger(&u)),&hu_identity(j as usize+1),1e-9);
+ let r=noble_qmatrix(q).unwrap();let r2=noble_qmatrix(q.map(|x|-x)).unwrap();let v=efg_tensor([1.,-0.5,0.3,0.2,-0.4]).unwrap();let mut a=[[0.;3];3];for i in 0..3{for l in 0..3{assert!((r[i][l]-r2[i][l]).abs()<1e-12);for b in 0..3{for c in 0..3{a[i][l]+=r[i][b]*v[b][c]*r[l][c];}}}}
+ let h=noble_hamiltonian(j,v).unwrap();close(&h_mul(&h_mul(&u,&h),&hu_dagger(&u)),&noble_hamiltonian(j,a).unwrap(),1e-8);
+ }}}}
+ #[test]fn composition(){let s=0.5_f64.sqrt();let a=[s,s,0.,0.];let b=[s,0.,s,0.];assert_ne!(noble_qmul(a,b),noble_qmul(b,a));for j in [0,1,3,9]{let u=noble_quaternion_unitary(j,a).unwrap();let v=noble_quaternion_unitary(j,b).unwrap();close(&h_mul(&u,&v),&noble_quaternion_unitary(j,noble_qmul(a,b)).unwrap(),1e-9);close(&h_mul(&v,&u),&noble_quaternion_unitary(j,noble_qmul(b,a)).unwrap(),1e-9);}}
+ #[test]fn rejection(){assert!(noble_qmatrix([0.;4]).is_none());assert!(noble_qmatrix([f64::NAN,0.,0.,0.]).is_none());assert!(noble_quaternion_unitary(5,[1.,0.,0.,0.]).is_none());}
+}

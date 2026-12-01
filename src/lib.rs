@@ -857,3 +857,22 @@ mod noble_homology_tests{
  #[test]fn bilinear_grid(){for p in -2..=2{for q in -2..=2{for r in -2..=2{for s in -2..=2{for t in -2..=2{for u in -2..=2{let a=[p,q];let b=[r,s];let c=[t,u];assert_eq!(noble_intersection([p+r,q+s],c).unwrap(),noble_intersection(a,c).unwrap()+noble_intersection(b,c).unwrap());assert_eq!(noble_intersection(a,[r+t,s+u]).unwrap(),noble_intersection(a,b).unwrap()+noble_intersection(a,c).unwrap());}}}}}}}
  #[test]fn bounds(){assert_eq!(noble_intersection([36,-36],[36,36]),Some(2592));assert!(noble_intersection([37,0],[1,1]).is_none());assert!(noble_intersection([1,1],[i32::MIN,0]).is_none());}
 }
+
+// GA-036R: exact unimodular lattice arithmetic, checked i64 boundary.
+pub fn noble_lattice(m:[[i64;2];2],v:[i64;2])->Option<[i64;2]>{
+ let [[a,b],[c,d]]=m;
+ let det=i128::from(a)*i128::from(d)-i128::from(b)*i128::from(c);
+ if det!=1{return None}
+ let dot=|x:i64,y:i64|->Option<i64>{i64::try_from((i128::from(x)*i128::from(v[0])).checked_add(i128::from(y)*i128::from(v[1]))?).ok()};
+ Some([dot(a,b)?,dot(c,d)?])
+}
+pub fn noble_lattice_inverse(m:[[i64;2];2])->Option<[[i64;2];2]>{
+ noble_lattice(m,[0,0])?;let [[a,b],[c,d]]=m;Some([[d,b.checked_neg()?],[c.checked_neg()?,a]])
+}
+#[cfg(test)]
+mod noble_lattice_tests{
+ use super::*;
+ #[test]fn exact_grid(){let mut count=0;for a in -3..=3{for b in -3..=3{for c in -3..=3{for d in -3..=3{if a*d-b*c!=1{continue}count+=1;let m=[[a,b],[c,d]];let inv=noble_lattice_inverse(m).unwrap();for p in -3..=3{for q in -3..=3{for r in -3..=3{for s in -3..=3{let x=noble_lattice(m,[p,q]).unwrap();let y=noble_lattice(m,[r,s]).unwrap();assert_eq!(x[0]*y[1]-x[1]*y[0],p*s-q*r);assert_eq!(noble_lattice(inv,x),Some([p,q]));}}}}}}}}assert_eq!(count,116);}
+ #[test]fn fibonacci(){let m=[[2,1],[1,1]];let inv=noble_lattice_inverse(m).unwrap();let mut v=[1,1];let mut n=0;while let Some(w)=noble_lattice(m,v){assert_eq!(noble_lattice(inv,w),Some(v));v=w;n+=1;}assert_eq!(n,45);assert_eq!(v,[7540113804746346429,4660046610375530309]);}
+ #[test]fn reject(){assert!(noble_lattice([[2,0],[0,1]],[1,1]).is_none());assert!(noble_lattice([[0,1],[1,0]],[1,1]).is_none());assert!(noble_lattice([[1,i64::MAX],[0,1]],[1,1]).is_none());assert!(noble_lattice_inverse([[1,i64::MIN],[0,1]]).is_none());}
+}

@@ -896,3 +896,24 @@ mod noble_cat_tests{
  #[test]fn inverse_grid(){for n in [3,6,9,12,24,36,48]{let mut seen=std::collections::BTreeSet::new();for x in 0..n{for y in 0..n{let p=[x,y];let q=noble_cat(n,p,false).unwrap();assert!(seen.insert(q));assert_eq!(noble_cat(n,q,true),Some(p));let mut r=p;for _ in 0..if n==3{4}else{12}{r=noble_cat(n,r,false).unwrap();}assert_eq!(r,p);}}assert_eq!(seen.len(),(n*n) as usize);}}
  #[test]fn rejection(){assert!(noble_cat(0,[0,0],false).is_none());assert!(noble_cat(257,[0,0],false).is_none());assert!(noble_cat(3,[3,0],true).is_none());}
 }
+
+// GA-038R: exact modular matrix order and recurrence certificate.
+pub fn noble_matrix_order(n:u32)->Option<u32>{
+ if !(2..=256).contains(&n){return None}
+ let mut a=[1,0,0,1];for k in 1..=n*n*n{
+ a=[(2*a[0]+a[2])%n,(2*a[1]+a[3])%n,(a[0]+a[2])%n,(a[1]+a[3])%n];if a==[1,0,0,1]{return Some(k)}
+ }None
+}
+pub fn noble_recurrence_gcd(k:u32)->Option<u128>{
+ if !(1..=90).contains(&k){return None}let mut a=[1u128,0,0,1];
+ for _ in 0..k{a=[a[0].checked_mul(2)?.checked_add(a[2])?,a[1].checked_mul(2)?.checked_add(a[3])?,a[0].checked_add(a[2])?,a[1].checked_add(a[3])?];}
+ let gcd=|mut x:u128,mut y:u128|{while y!=0{let z=x%y;x=y;y=z;}x};
+ Some([a[0]-1,a[1],a[2],a[3]-1].into_iter().fold(0,gcd))
+}
+#[cfg(test)]
+mod noble_ancestry_tests{
+ use super::*;
+ #[test]fn divisor_orders(){let expected=[(2,3),(3,4),(4,3),(6,12),(8,6),(9,12),(12,12),(16,12),(18,12),(24,12),(36,12),(48,12),(72,12),(144,12)];assert_eq!(noble_recurrence_gcd(12),Some(144));for n in 2..=256{assert_eq!(noble_recurrence_gcd(12).unwrap()%u128::from(n)==0,noble_matrix_order(n).is_some_and(|k|12%k==0));}for (n,k) in expected{assert_eq!(noble_matrix_order(n),Some(k));let c=noble_cat_cycles(n).unwrap();assert_eq!(c.iter().map(|(l,m)|l*m).sum::<u32>(),n*n);let gcd=|mut x:u32,mut y:u32|{while y!=0{let z=x%y;x=y;y=z;}x};assert_eq!(c.iter().fold(1,|a,(l,_)|a/gcd(a,*l)*l),k);}}
+ #[test]fn certificate_grid(){for k in 1..=36{let g=noble_recurrence_gcd(k).unwrap();for n in 2..=256{assert_eq!(g%u128::from(n)==0,k%noble_matrix_order(n).unwrap()==0);}}}
+ #[test]fn rejection(){assert!(noble_matrix_order(1).is_none());assert!(noble_matrix_order(257).is_none());assert!(noble_recurrence_gcd(0).is_none());assert!(noble_recurrence_gcd(90).is_none());}
+}

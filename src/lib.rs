@@ -553,3 +553,39 @@ mod spectral_tests{
  }}
  #[test]fn invalid_wavelengths(){for nm in [0.,-1.,f64::NAN,f64::INFINITY,f64::from_bits(1)]{assert!(photon_vacuum_nm(nm).is_none());}}
 }
+
+// GA-023R: (Z,A,2I,reported rare decay); selected natural abundance register.
+pub const NOBLE_ISOTOPES:[(u8,u8,u8,bool);23]=[
+ (2,3,1,false),
+ (2,4,0,false),
+ (10,20,0,false),
+ (10,21,3,false),
+ (10,22,0,false),
+ (18,36,0,false),
+ (18,38,0,false),
+ (18,40,0,false),
+ (36,78,0,true),
+ (36,80,0,false),
+ (36,82,0,false),
+ (36,83,9,false),
+ (36,84,0,false),
+ (36,86,0,false),
+ (54,124,0,true),
+ (54,126,0,false),
+ (54,128,0,false),
+ (54,129,1,false),
+ (54,130,0,false),
+ (54,131,3,false),
+ (54,132,0,false),
+ (54,134,0,false),
+ (54,136,0,true),
+];
+pub fn noble_isotope(z:u8,a:u8)->Option<(u8,u8,bool)>{
+ NOBLE_ISOTOPES.iter().find(|r|r.0==z&&r.1==a).map(|r|(a-z,r.2,r.3))
+}
+#[cfg(test)]
+mod isotope_tests{
+ use super::*;
+ #[test]fn register(){assert_eq!(NOBLE_ISOTOPES.iter().filter(|r|!r.3).count(),20);assert_eq!(NOBLE_ISOTOPES.iter().filter(|r|r.2>0).count(),5);for (z,a,s,d) in NOBLE_ISOTOPES{assert_eq!(noble_isotope(z,a),Some((a-z,s,d)));assert_eq!(a%2,s%2);assert!(NOBLE_GAS_CORE.iter().any(|r|r.1==z));}}
+ #[test]fn exclusions(){for (z,a) in [(36,78),(54,124),(54,136)]{assert!(noble_isotope(z,a).unwrap().2);}assert!(noble_isotope(86,222).is_none());assert!(noble_isotope(10,19).is_none());}
+}

@@ -216,3 +216,42 @@ mod hopf_tests{
  #[test]fn equatorial_clifford(){let p=hopf_fiber(std::f64::consts::FRAC_PI_2,0.7,0.3).unwrap();assert!(hopf_map(p).unwrap()[2].abs()<1e-12);assert!((p[0].hypot(p[1])-std::f64::consts::FRAC_1_SQRT_2).abs()<1e-12);}
  #[test]fn reject_invalid(){assert!(hopf_map([0.;4]).is_none());assert!(hopf_map([f64::MAX;4]).is_none());assert!(hopf_map([f64::NAN;4]).is_none());assert!(hopf_fiber(-1.,0.,0.).is_none());assert!(hopf_fiber(0.,0.,f64::INFINITY).is_none());}
 }
+
+ // GA-013: ordered quaternion algebra and unit rotation.
+pub type Quaternion=[f64;4];
+pub fn quaternion_mul(p:Quaternion,q:Quaternion)->Quaternion{
+ let [a,b,c,d]=p;let [e,f,g,h]=q;
+ [a*e-b*f-c*g-d*h,a*f+b*e+c*h-d*g,a*g-b*h+c*e+d*f,a*h+b*g-c*f+d*e]
+}
+pub fn quaternion_conj([a,b,c,d]:Quaternion)->Quaternion{[a,-b,-c,-d]}
+pub fn quaternion_rotate(q:Quaternion,v:[f64;3])->Option<[f64;3]>{
+ if q.iter().any(|x|!x.is_finite()||x.abs()>1.000000000001)||v.iter().any(|x|!x.is_finite()){return None}
+ if (q.iter().map(|x|x*x).sum::<f64>()-1.).abs()>1e-12{return None}
+ let r=quaternion_mul(quaternion_mul(q,[0.,v[0],v[1],v[2]]),quaternion_conj(q));
+ if r.iter().any(|x|!x.is_finite()){return None}Some([r[1],r[2],r[3]])
+}
+#[cfg(test)]
+mod quaternion_tests{
+ use super::*;
+ #[test]fn basis_order(){
+ let i=[0.,1.,0.,0.];let j=[0.,0.,1.,0.];let k=[0.,0.,0.,1.];
+ assert_eq!(quaternion_mul(i,j),k);assert_eq!(quaternion_mul(j,i),k.map(|x|-x));
+ for q in [i,j,k]{assert_eq!(quaternion_mul(q,q),[-1.,0.,0.,0.]);}
+ }
+ #[test]fn double_cover_and_norm(){
+ for axis in 0..3{for step in 0..=720{
+ let t=f64::from(step).to_radians()/2.;let mut q=[t.cos(),0.,0.,0.];q[axis+1]=t.sin();
+ let v=[1.,2.,3.];let a=quaternion_rotate(q,v).unwrap();let b=quaternion_rotate(q.map(|x|-x),v).unwrap();
+ assert!((0..3).all(|i|(a[i]-b[i]).abs()<1e-12));
+ assert!((a.iter().map(|x|x*x).sum::<f64>()-14.).abs()<1e-12);
+ }}}
+ #[test]fn hopf_convention(){
+ let tau=std::f64::consts::TAU;
+ for i in 0..=18{for j in 0..36{for k in 0..12{
+ let q=hopf_fiber(std::f64::consts::PI*f64::from(i)/18.,tau*f64::from(j)/36.,tau*f64::from(k)/12.).unwrap();
+ let h=hopf_map(q).unwrap();let v=quaternion_rotate(quaternion_conj(q),[1.,0.,0.]).unwrap();
+ assert!((v[0]-h[2]).abs()<1e-12);assert!((v[1]-h[1]).abs()<1e-12);assert!((v[2]-h[0]).abs()<1e-12);
+ }}}
+ }
+ #[test]fn rejection(){assert!(quaternion_rotate([0.;4],[1.,0.,0.]).is_none());assert!(quaternion_rotate([1.,0.,0.,0.],[f64::NAN,0.,0.]).is_none());}
+}

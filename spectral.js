@@ -1,0 +1,10 @@
+"use strict";
+const data=[["He",[501.5678,587.56148,667.81517]],["Ne",[585.24879,640.2248,692.94673]],["Ar",[696.5431,706.7218,750.3869]],["Kr",[557.02894,587.0916,760.15457]],["Xe",[823.1635,828.0117,881.9411]]];
+function photon(nm){if(!Number.isFinite(nm)||nm<=0)return null;const f=299792.458/nm,e=1239.841984/nm;return Number.isFinite(f)&&Number.isFinite(e)&&f>0&&e>0?[f,e]:null;}
+if(typeof document==="undefined"){const assert=require("node:assert/strict");for(const [s,w] of data){assert.equal(w.length,3);assert.ok(w.every((v,i)=>i===0||v>w[i-1]));for(const nm of w){const [f,e]=photon(nm);assert.ok(Math.abs(f*nm-299792.458)<1e-8);assert.ok(Math.abs(e*nm-1239.841984)<1e-10);}}for(const n of [0,-1,NaN,Infinity,Number.MIN_VALUE])assert.equal(photon(n),null);console.log("GA-022R spectral structural tests PASS");}else{
+const c=document.getElementById("c"),ctx=c.getContext("2d"),el=document.getElementById("element"),line=document.getElementById("line"),stats=document.getElementById("stats");
+data.forEach(([s],i)=>el.add(new Option(s,i)));el.value="1";
+function color(w){return w>780?"#a6afc3":w<530?"#37eeae":w<570?"#a7ed53":w<600?"#ffc23d":"#ff5945";}
+function draw(){ctx.clearRect(0,0,c.width,c.height);const selected=Number(el.value),j=Number(line.value),nm=data[selected][1][j];ctx.font="18px monospace";for(let i=0;i<data.length;i++){const [s,w]=data[i],y=45+i*80;ctx.fillStyle="#bcc7d6";ctx.fillText(s,20,y+24);ctx.strokeStyle=i===selected?"#c084fc":"#344052";ctx.strokeRect(75,y,790,56);w.forEach((n,k)=>{const x=75+(n-400)*790/500;ctx.strokeStyle=color(n);ctx.lineWidth=i===selected&&k===j?5:2;ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x,y+51);ctx.stroke();});}ctx.fillStyle="#aabbd0";for(let n=400;n<=900;n+=100)ctx.fillText(String(n),60+(n-400)*790/500,475);const [f,e]=photon(nm);stats.textContent=data[selected][0]+" I · "+nm+" nm (air) · approx "+f.toFixed(3)+" THz · "+e.toFixed(5)+" eV";}
+function options(){line.replaceChildren();data[Number(el.value)][1].forEach((w,i)=>line.add(new Option(w+" nm",i)));draw();}el.onchange=options;line.onchange=draw;options();
+}

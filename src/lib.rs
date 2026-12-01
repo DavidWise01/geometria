@@ -186,3 +186,33 @@ mod clifford_tests{
  assert!(clifford_point(0.,f64::INFINITY).is_none());
  }
 }
+
+ // GA-012: unit S3 to unit S2, with common phase fibers.
+pub fn hopf_map(p:[f64;4])->Option<[f64;3]>{
+ if p.iter().any(|x|!x.is_finite()||x.abs()>1.000000000001){return None}
+ if (p.iter().map(|x|x*x).sum::<f64>()-1.).abs()>1e-12{return None}
+ let [a,b,c,d]=p;
+ Some([2.*(a*c+b*d),2.*(b*c-a*d),a*a+b*b-c*c-d*d])
+}
+pub fn hopf_fiber(theta:f64,longitude:f64,phase:f64)->Option<[f64;4]>{
+ if !theta.is_finite()||!(0.0..=std::f64::consts::PI).contains(&theta)||!longitude.is_finite()||!phase.is_finite(){return None}
+ let a=(theta/2.).cos();let b=(theta/2.).sin();
+ let u=longitude.rem_euclid(std::f64::consts::TAU)+phase.rem_euclid(std::f64::consts::TAU);
+ Some([a*u.cos(),a*u.sin(),b*phase.rem_euclid(std::f64::consts::TAU).cos(),b*phase.rem_euclid(std::f64::consts::TAU).sin()])
+}
+#[cfg(test)]
+mod hopf_tests{
+ use super::*;
+ #[test]fn phase_invariance(){
+ let pi=std::f64::consts::PI;let tau=2.*pi;
+ for i in 0..=18{for j in 0..36{for k in 0..48{
+ let theta=pi*f64::from(i)/18.;let l=tau*f64::from(j)/36.;let t=tau*f64::from(k)/48.;
+ let p=hopf_fiber(theta,l,t).unwrap();let q=hopf_map(p).unwrap();
+ let target=[theta.sin()*l.cos(),theta.sin()*l.sin(),theta.cos()];
+ assert!((0..3).all(|a|(q[a]-target[a]).abs()<1e-12));
+ assert!((q.iter().map(|x|x*x).sum::<f64>()-1.).abs()<1e-12);
+ }}}
+ }
+ #[test]fn equatorial_clifford(){let p=hopf_fiber(std::f64::consts::FRAC_PI_2,0.7,0.3).unwrap();assert!(hopf_map(p).unwrap()[2].abs()<1e-12);assert!((p[0].hypot(p[1])-std::f64::consts::FRAC_1_SQRT_2).abs()<1e-12);}
+ #[test]fn reject_invalid(){assert!(hopf_map([0.;4]).is_none());assert!(hopf_map([f64::MAX;4]).is_none());assert!(hopf_map([f64::NAN;4]).is_none());assert!(hopf_fiber(-1.,0.,0.).is_none());assert!(hopf_fiber(0.,0.,f64::INFINITY).is_none());}
+}

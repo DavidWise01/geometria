@@ -1,0 +1,11 @@
+"use strict";
+function winding(p,q){if(!Number.isInteger(p)||!Number.isInteger(q)||Math.abs(p)>36||Math.abs(q)>36)return null;let a=Math.abs(p),b=Math.abs(q);while(b)[a,b]=[b,a%b];const d=q-p;return {g:a,d,full:a?2*Math.PI/a:null,rel:d?2*Math.PI/Math.abs(d):null};}
+function state(p,q,t){return [Math.cos(p*t),Math.sin(p*t),Math.cos(q*t),Math.sin(q*t)].map(x=>x/Math.sqrt(2));}
+function hopf([a,b,c,d]){return [2*(a*c+b*d),2*(a*d-b*c),a*a+b*b-c*c-d*d];}
+if(typeof document==="undefined"){const a=require("node:assert/strict");for(let p=-10;p<=10;p++)for(let q=-10;q<=10;q++){const w=winding(p,q);for(let k=0;k<36;k++){const t=k*Math.PI/18,s=state(p,q,t),n=hopf(s);a.ok(Math.abs(n[0]-Math.cos(w.d*t))<1e-12);a.ok(Math.abs(n[1]-Math.sin(w.d*t))<1e-12);a.ok(Math.abs(n[2])<1e-12);if(w.full!==null)state(p,q,t+w.full).forEach((x,i)=>a.ok(Math.abs(x-s[i])<1e-12));if(w.rel!==null)hopf(state(p,q,t+w.rel)).forEach((x,i)=>a.ok(Math.abs(x-n[i])<1e-12));}}a.equal(winding(37,0),null);console.log("GA-034R winding recurrence PASS");}else{
+const by=id=>document.getElementById(id),ctx=by("c").getContext("2d");
+function draw(){const p=Number(by("p").value),q=Number(by("q").value),t=Number(by("t").value)*Math.PI/180,w=winding(p,q);ctx.clearRect(0,0,900,500);const pt=(u,v)=>[270+(130+50*Math.cos(v))*Math.cos(u),220+.48*(130+50*Math.cos(v))*Math.sin(u)-50*Math.sin(v)];
+function curve(fn,c,n=240){ctx.strokeStyle=c;ctx.beginPath();for(let i=0;i<=n;i++){const x=fn(i*2*Math.PI/n);if(i===0)ctx.moveTo(...x);else ctx.lineTo(...x);}ctx.stroke();}
+for(let k=0;k<24;k++){curve(a=>pt(a,k*Math.PI/12),"#ffad5844");curve(a=>pt(k*Math.PI/12,a),"#c084fc44");}
+ctx.lineWidth=2;curve(a=>pt(p*a,q*a),"#6ef5df",1440);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(...pt(p*t,q*t),6,0,2*Math.PI);ctx.fill();ctx.strokeStyle="#9baabd";ctx.beginPath();ctx.arc(680,220,120,0,2*Math.PI);ctx.stroke();ctx.strokeStyle="#c084fc";ctx.beginPath();ctx.moveTo(680,220);ctx.lineTo(680+120*Math.cos(w.d*t),220-120*Math.sin(w.d*t));ctx.stroke();by("out").textContent="gcd "+w.g+" · relative winding "+w.d+"\nSpinor recurrence: "+(w.full===null?"stationary":w.full.toFixed(6))+"\nProjection recurrence: "+(w.rel===null?"stationary":w.rel.toFixed(6));}
+["p","q","t"].forEach(id=>by(id).oninput=draw);draw();}

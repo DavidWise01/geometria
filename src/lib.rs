@@ -364,3 +364,44 @@ mod density_tests{
  }}
  #[test]fn invalid(){assert!(density_metrics([1.,1.,0.]).is_none());assert!(density_metrics([f64::NAN;3]).is_none());assert!(density_channel([0.;3],-1.,1.).is_none());assert!(density_channel([0.;3],1.,f64::NAN).is_none());}
 }
+
+ // GA-017: exact solution of the commuting Z Hamiltonian/dephasing model.
+pub fn temporal_evolve(b:[f64;3],omega:f64,gamma:f64,t:f64)->Option<[f64;3]>{
+ density_metrics(b)?;
+ if !omega.is_finite()||!gamma.is_finite()||gamma<0.||!t.is_finite()||t<0.{return None}
+ let angle=omega*t;let decay=gamma*t;
+ if !angle.is_finite()||!decay.is_finite(){return None}
+ let (s,c)=angle.sin_cos();let k=(-decay).exp();
+ Some([k*(c*b[0]-s*b[1]),k*(s*b[0]+c*b[1]),b[2]])
+}
+#[cfg(test)]
+mod temporal_tests{
+ use super::*;
+ #[test]fn semigroup_and_invariants(){
+ for i in 0..=12{for j in 0..24{
+ let a=std::f64::consts::PI*f64::from(i)/12.;let p=std::f64::consts::TAU*f64::from(j)/24.;
+ let b=[a.sin()*p.cos(),a.sin()*p.sin(),a.cos()];
+ for omega in [-2.,0.,2.]{for gamma in [0.,0.1,1.]{for step in 0..=20{
+ let t=f64::from(step)/10.;let q=temporal_evolve(b,omega,gamma,t).unwrap();
+ let r=temporal_evolve(q,omega,gamma,0.25).unwrap();
+ let direct=temporal_evolve(b,omega,gamma,t+0.25).unwrap();
+ assert!((0..3).all(|k|(r[k]-direct[k]).abs()<1e-12));
+ assert_eq!(q[2],b[2]);
+ let (purity,entropy,_)=density_metrics(q).unwrap();
+ let (p0,s0,_)=density_metrics(b).unwrap();
+ assert!(purity<=p0+1e-12);assert!(entropy+1e-12>=s0);
+ }}}}}
+ }
+ #[test]fn reversible_limit(){
+ let b=[0.3,0.4,0.5];
+ let q=temporal_evolve(b,2.,0.,3.).unwrap();
+ let r=temporal_evolve(q,-2.,0.,3.).unwrap();
+ assert!((0..3).all(|k|(r[k]-b[k]).abs()<1e-12));
+ }
+ #[test]fn rejection(){
+ assert!(temporal_evolve([0.;3],1.,-1.,1.).is_none());
+ assert!(temporal_evolve([0.;3],1.,0.,-1.).is_none());
+ assert!(temporal_evolve([0.;3],f64::NAN,0.,1.).is_none());
+ assert!(temporal_evolve([0.;3],f64::MAX,0.,2.).is_none());
+ }
+}

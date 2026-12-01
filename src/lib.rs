@@ -876,3 +876,23 @@ mod noble_lattice_tests{
  #[test]fn fibonacci(){let m=[[2,1],[1,1]];let inv=noble_lattice_inverse(m).unwrap();let mut v=[1,1];let mut n=0;while let Some(w)=noble_lattice(m,v){assert_eq!(noble_lattice(inv,w),Some(v));v=w;n+=1;}assert_eq!(n,45);assert_eq!(v,[7540113804746346429,4660046610375530309]);}
  #[test]fn reject(){assert!(noble_lattice([[2,0],[0,1]],[1,1]).is_none());assert!(noble_lattice([[0,1],[1,0]],[1,1]).is_none());assert!(noble_lattice([[1,i64::MAX],[0,1]],[1,1]).is_none());assert!(noble_lattice_inverse([[1,i64::MIN],[0,1]]).is_none());}
 }
+
+// GA-037R: finite modular cat map with exact inverse and cycle partition.
+pub fn noble_cat(n:u32,p:[u32;2],inverse:bool)->Option<[u32;2]>{
+ if !(2..=256).contains(&n)||p.iter().any(|x|*x>=n){return None}
+ let n=i64::from(n);let [x,y]=p.map(i64::from);
+ let (a,b)=if inverse{(x-y,-x+2*y)}else{(2*x+y,x+y)};
+ Some([a.rem_euclid(n) as u32,b.rem_euclid(n) as u32])
+}
+pub fn noble_cat_cycles(n:u32)->Option<Vec<(u32,u32)>>{
+ noble_cat(n,[0,0],false)?;let mut seen=vec![false;(n*n) as usize];let mut counts=std::collections::BTreeMap::new();
+ for i in 0..n*n{if seen[i as usize]{continue}let mut j=i;let mut len=0;loop{if seen[j as usize]{if j!=i{return None}break}seen[j as usize]=true;len+=1;let p=noble_cat(n,[j/n,j%n],false)?;j=p[0]*n+p[1];}*counts.entry(len).or_insert(0)+=1;}
+ Some(counts.into_iter().collect())
+}
+#[cfg(test)]
+mod noble_cat_tests{
+ use super::*;
+ #[test]fn frozen_partitions(){for (n,expected) in [(3,vec![(1,1),(4,2)]),(6,vec![(1,1),(3,1),(4,2),(12,2)]),(9,vec![(1,1),(4,2),(12,6)]),(12,vec![(1,1),(3,5),(4,2),(12,10)]),(24,vec![(1,1),(3,5),(4,2),(6,8),(12,42)]),(36,vec![(1,1),(3,5),(4,2),(12,106)]),(48,vec![(1,1),(3,5),(4,2),(6,8),(12,186)])]{let c=noble_cat_cycles(n).unwrap();assert_eq!(c,expected);assert_eq!(c.iter().map(|(l,k)|l*k).sum::<u32>(),n*n);}}
+ #[test]fn inverse_grid(){for n in [3,6,9,12,24,36,48]{let mut seen=std::collections::BTreeSet::new();for x in 0..n{for y in 0..n{let p=[x,y];let q=noble_cat(n,p,false).unwrap();assert!(seen.insert(q));assert_eq!(noble_cat(n,q,true),Some(p));let mut r=p;for _ in 0..if n==3{4}else{12}{r=noble_cat(n,r,false).unwrap();}assert_eq!(r,p);}}assert_eq!(seen.len(),(n*n) as usize);}}
+ #[test]fn rejection(){assert!(noble_cat(0,[0,0],false).is_none());assert!(noble_cat(257,[0,0],false).is_none());assert!(noble_cat(3,[3,0],true).is_none());}
+}

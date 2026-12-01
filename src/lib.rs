@@ -648,3 +648,19 @@ mod relaxation_tests{
  }}}}}}}}
  #[test]fn rejection(){assert!(noble_relax([1.,0.,0.],1,1.,1.,1.,1.,0.).is_none());assert!(noble_relax([1.,0.,0.],0,1.,1.,1.,3.,0.).is_none());assert!(noble_relax([1.,0.,0.],0,1.,1.,1.,1.,2.).is_none());}
 }
+
+// GA-027R: axial quadrupole eigenvalues in exact quarter units.
+pub fn quadrupole_levels(two_i:u8)->Option<Vec<(i16,i32)>>{
+ if ![1,3,9].contains(&two_i){return None}
+ let j=i32::from(two_i);
+ Some(spin_levels(two_i)?.into_iter().map(|m|{let n=i32::from(m);(m,3*n*n-j*(j+2))}).collect())
+}
+#[cfg(test)]
+mod quadrupole_tests{
+ use super::*;
+ #[test]fn exact_spectra(){
+ for (j,expected) in [(1,vec![0,0]),(3,vec![12,-12,-12,12]),(9,vec![144,48,-24,-72,-96,-96,-72,-24,48,144])]{let q=quadrupole_levels(j).unwrap();assert_eq!(q.iter().map(|r|r.1).collect::<Vec<_>>(),expected);assert_eq!(q.iter().map(|r|r.1).sum::<i32>(),0);for (a,b) in q.iter().zip(q.iter().rev()){assert_eq!(a.0,-b.0);assert_eq!(a.1,b.1);}}
+ }
+ #[test]fn combined_splitting(){for j in [1,3,9]{let q=quadrupole_levels(j).unwrap();for b in -20..=20{for k in -10..=10{let e:Vec<i32>=q.iter().map(|&(m,v)|-2*b*i32::from(m)+k*v).collect();assert_eq!(e.iter().sum::<i32>(),0);for (i,w) in e.windows(2).enumerate(){let m=i32::from(q[i].0);assert_eq!(w[1]-w[0],-4*b+12*k*(m+1));}}}}}
+ #[test]fn rejection(){assert!(quadrupole_levels(0).is_none());assert!(quadrupole_levels(5).is_none());}
+}

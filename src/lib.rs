@@ -405,3 +405,53 @@ mod temporal_tests{
  assert!(temporal_evolve([0.;3],f64::MAX,0.,2.).is_none());
  }
 }
+
+ // GA-018: canonical tick-only observation receipts.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct TemporalReceipt{pub seq:u64,pub tick:u64,pub digest:[u8;32]}
+pub fn temporal_digest(prev:[u8;32],seq:u64,tick:u64)->[u8;32]{
+ use sha2::{Digest,Sha256};
+ let mut h=Sha256::new();h.update(b"GA018");h.update(prev);h.update(seq.to_be_bytes());h.update(tick.to_be_bytes());h.finalize().into()
+}
+#[derive(Default)]
+pub struct TemporalLedger{records:Vec<TemporalReceipt>}
+impl TemporalLedger{
+ pub fn records(&self)->&[TemporalReceipt]{&self.records}
+ pub fn append(&mut self,tick:u64)->Option<&TemporalReceipt>{
+ if self.records.len()>=1024||self.records.last().is_some_and(|r|tick<=r.tick){return None}
+ let seq=self.records.len() as u64+1;
+ let prev=self.records.last().map_or([0;32],|r|r.digest);
+ self.records.push(TemporalReceipt{seq,tick,digest:temporal_digest(prev,seq,tick)});
+ self.records.last()
+ }
+}
+pub fn verify_temporal(records:&[TemporalReceipt],expected:[u8;32])->bool{
+ if records.len()>1024{return false}
+ let mut prev=[0;32];let mut last=None;
+ for (i,r) in records.iter().enumerate(){
+ if r.seq!=i as u64+1||last.is_some_and(|t|r.tick<=t)||r.digest!=temporal_digest(prev,r.seq,r.tick){return false}
+ prev=r.digest;last=Some(r.tick);
+ }
+ prev==expected
+}
+#[cfg(test)]
+mod memory_tests{
+ use super::*;
+ #[test]fn capacity_and_order(){
+ let mut l=TemporalLedger::default();
+ for t in 0..1024{assert!(l.append(t).is_some());}
+ let head=l.records()[1023].digest;assert!(l.append(1024).is_none());assert!(verify_temporal(l.records(),head));
+ let mut l=TemporalLedger::default();l.append(5).unwrap();assert!(l.append(5).is_none());assert!(l.append(4).is_none());assert_eq!(l.records().len(),1);
+ }
+ #[test]fn mutation_and_truncation(){
+ let mut l=TemporalLedger::default();for t in 0..16{l.append(t).unwrap();}
+ let head=l.records()[15].digest;let mut r=l.records().to_vec();
+ r[3].tick=99;assert!(!verify_temporal(&r,head));assert!(!verify_temporal(&l.records()[..15],head));
+ r=l.records().to_vec();r.swap(2,3);assert!(!verify_temporal(&r,head));
+ }
+ #[test]fn deterministic_replay(){
+ let mut a=TemporalLedger::default();let mut b=TemporalLedger::default();
+ for t in [0,1,9,360,u64::MAX]{a.append(t).unwrap();b.append(t).unwrap();}
+ assert_eq!(a.records(),b.records());assert!(verify_temporal(a.records(),b.records()[4].digest));
+ }
+}

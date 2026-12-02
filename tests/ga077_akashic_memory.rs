@@ -1,0 +1,10 @@
+use std::collections::BTreeMap;
+const T:f64=std::f64::consts::TAU;type P=[f64;2];
+fn f([u,v]:P,a:f64,p:f64)->P{let x=(u+a*(3.*v+p).sin()).rem_euclid(T);[x,(v+a*(6.*x-p).sin()).rem_euclid(T)]}
+fn bin([x,y]:P,u:usize,v:usize)->usize{((x/T*u as f64).floor()as usize).min(u-1)*v+((y/T*v as f64).floor()as usize).min(v-1)}
+fn inc<K:Ord>(m:&mut BTreeMap<K,usize>,k:K){*m.entry(k).or_insert(0)+=1;}
+fn h<K:Ord>(m:&BTreeMap<K,usize>,n:f64)->f64{-m.values().map(|&v|{let p=v as f64/n;p*p.log2()}).sum::<f64>()}
+fn metrics(x:&[usize],z:&[usize],mem:&[Vec<usize>])->[f64;3]{let n=x.len()as f64;let(mut m,mut xm,mut zm,mut xzm)=(BTreeMap::new(),BTreeMap::new(),BTreeMap::new(),BTreeMap::new());for i in 0..x.len(){let k=&mem[i];inc(&mut m,k);inc(&mut xm,(x[i],k));inc(&mut zm,(z[i],k));inc(&mut xzm,(x[i],z[i],k));}let hm=h(&m,n);[h(&xm,n)-hm,h(&zm,n)-hm,h(&xm,n)+h(&zm,n)-hm-h(&xzm,n)]}
+#[test]fn xor_reveals_dependency(){let x=[0,0,1,1];let z=[0,1,0,1];let a=vec![vec![0];4];let b=vec![vec![0,0],vec![0,1],vec![0,1],vec![0,0]];assert_eq!(metrics(&x,&z,&a),[1.,1.,0.]);assert_eq!(metrics(&x,&z,&b),[1.,1.,1.]);}
+#[test]fn exact_memory(){let x=[0,1,0,1];let z=[1,0,1,0];let m=x.iter().map(|&i|vec![i]).collect::<Vec<_>>();assert_eq!(metrics(&x,&z,&m),[0.,0.,0.]);}
+#[test]fn foam_histories(){let orig:Vec<P>=(0..1728).map(|i|[T/2.+0.6*((i/36)as f64/48.+0.5/48.-0.5),T/2.+0.6*((i%36)as f64/36.+0.5/36.-0.5)]).collect();let x:Vec<_>=orig.iter().map(|&z|bin(z,48,36)).collect();for seed in [0u32,369,2026]{let s=seed.wrapping_mul(1664525).wrapping_add(1013904223)as f64/4294967296.*T;for a in [0.,0.001,0.005]{let mut p=orig.clone();let mut snap=Vec::new();for k in 0..360{for z in &mut p{*z=f(*z,a,T*k as f64/360.+s);}if(k+1)%30==0&&k+1<=270{snap.push(p.clone());}}let z:Vec<_>=p.iter().map(|&q|bin(q,48,36)).collect();for(u,v)in[(12,9),(24,18),(48,36)]{let mut last=[f64::INFINITY;3];for k in 1..=9{let m:Vec<Vec<usize>>=(0..1728).map(|i|snap[9-k..].iter().map(|p|bin(p[i],u,v)).collect()).collect();let r=metrics(&x,&z,&m);assert!(r.iter().all(|x|x.is_finite()&&*x>=-1e-10));assert!(r[0]<=last[0]+1e-10&&r[1]<=last[1]+1e-10);assert!(r[2]<=r[0].min(r[1])+1e-10);last=r;}}}}}

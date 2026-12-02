@@ -1,0 +1,6 @@
+fn metrics(p:&[(f64,bool,bool)],t:f64)->(f64,usize,Option<f64>){let mut b=[(0usize,0.,0.);10];let(mut n,mut c)=(0,0);for &(q,a,s) in p{let j=((q*10.)as usize).min(9);b[j].0+=1;b[j].1+=q;b[j].2+=if a{1.}else{0.};if s&&q>=t{n+=1;if a{c+=1;}}}let e=b.iter().map(|&(_,q,a)|{let d:f64=q-a;d.abs()}).sum::<f64>()/p.len()as f64;(e,n,if n==0{None}else{Some(c as f64/n as f64)})}
+fn select(p:&[(f64,bool,bool)])->Option<f64>{let mut best=None;let mut count=0;for i in 0..=20{let t=i as f64/20.;let(_,n,a)=metrics(p,t);if n*4>=p.len()&&a.is_some_and(|a|a>=0.8)&&n>count{best=Some(t);count=n;}}best}
+#[test]fn perfect_calibration(){let p=[(0.5,true,true),(0.5,false,true)];assert_eq!(metrics(&p,0.).0,0.);}
+#[test]fn no_evidence(){let p=[(1.,true,false);4];assert_eq!(select(&p),None);assert_eq!(metrics(&p,0.).2,None);}
+#[test]fn threshold_selection(){let p=[(0.95,true,true),(0.95,true,true),(0.2,false,true),(0.2,false,true)];let t=select(&p).unwrap();assert_eq!(t,0.25);assert_eq!(metrics(&p,t).1,2);}
+#[test]fn confidence_grid(){for i in 0..=100{for j in 0..=100{let q=i as f64/100.;let p:Vec<_>=(0..100).map(|k|(q,k<j,true)).collect();let(e,_,_)=metrics(&p,0.);assert!((e-(q-j as f64/100.).abs()).abs()<1e-12);}}}

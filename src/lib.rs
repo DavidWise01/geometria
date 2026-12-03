@@ -955,3 +955,5 @@ pub mod soa_genome;
 pub mod soa_inheritance;
 
 pub mod soa_selection;
+
+pub mod soa_evaluation;

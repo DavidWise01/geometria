@@ -967,3 +967,5 @@ pub mod soa_witnesses;
 pub mod soa_embassy;
 
 pub mod soa_consumption;
+
+pub mod soa_finality;

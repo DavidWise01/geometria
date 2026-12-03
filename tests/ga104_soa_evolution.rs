@@ -1,0 +1,2 @@
+use akashic_geometry::soa_evolution::*;
+#[test]fn evolution(){let p=std::env::temp_dir().join(format!("soa104-{}",std::process::id()));std::fs::create_dir(&p).unwrap();let mut v=vec![];let mut prev=[0;32];for w in 1..=12{let r=qualify(&p,w,prev).unwrap();prev=r.digest;v.push(r);}assert_eq!(winners(&v),Some([10,1,5]));let mut q=v.clone();q[0].executable[0]^=1;assert!(!audit(&q));assert!(!audit(&v[..11]));let mut q=v.clone();q.swap(0,1);assert!(!audit(&q));std::fs::remove_dir_all(p).unwrap();}

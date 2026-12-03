@@ -949,3 +949,5 @@ pub mod soa_memory;
 pub mod soa_forge;
 
 pub mod soa_evolution;
+
+pub mod soa_genome;

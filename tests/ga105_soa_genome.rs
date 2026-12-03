@@ -1,0 +1,2 @@
+use akashic_geometry::soa_genome::*;
+#[test]fn retained_archive(){let dir=std::env::temp_dir().join(format!("soa105-{}",std::process::id()));let h=create(&dir).unwrap();assert!(verify(&dir,h));for name in ["compiler.txt","candidate_1.rs","candidate_1","candidate_1.stdout","manifest.txt"]{let p=dir.join(name);let b=std::fs::read(&p).unwrap();let mut q=b.clone();q[0]^=1;std::fs::write(&p,q).unwrap();assert!(!verify(&dir,h));std::fs::write(&p,b).unwrap();}assert!(verify(&dir,h));let mut bad=h;bad[0]^=1;assert!(!verify(&dir,bad));std::fs::remove_dir_all(dir).unwrap();}

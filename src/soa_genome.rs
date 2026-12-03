@@ -1,0 +1,14 @@
+//! GA105: retained artifact reconciliation, no execution on restore.
+use sha2::{Digest,Sha256};
+use std::{fs,path::Path,process::Command};
+use crate::soa_evolution::{self as ev,Receipt,Hash};
+fn hash(b:&[u8])->Hash{Sha256::digest(b).into()}
+fn hex(h:Hash)->String{h.iter().map(|x|format!("{x:02x}")).collect()}
+fn manifest(compiler:Hash,v:&[Receipt])->String{let mut s=format!("SOA105 {}\n",hex(compiler));for r in v{s.push_str(&format!("{} {} {} {} {} {} {} {} {}\n",r.width,hex(r.source),hex(r.executable),hex(r.output),r.bits[0],r.bits[1],r.bits[2],hex(r.previous),hex(r.digest)));}s}
+fn unhex(s:&str)->Option<Hash>{if s.len()!=64||!s.is_ascii(){return None}let mut h=[0;32];for i in 0..32{h[i]=u8::from_str_radix(&s[i*2..i*2+2],16).ok()?;}Some(h)}
+pub fn create(dir:&Path)->Result<Hash,String>{fs::create_dir(dir).map_err(|e|e.to_string())?;let c=Command::new("rustc").arg("-vV").output().map_err(|e|e.to_string())?;if !c.status.success(){return Err("compiler identity".into())}fs::write(dir.join("compiler.txt"),&c.stdout).map_err(|e|e.to_string())?;let mut v=vec![];let mut prev=[0;32];for w in 1..=12{let r=ev::qualify(dir,w,prev)?;let out=r.bits.iter().map(|n|format!("{n}\n")).collect::<String>();if hash(out.as_bytes())!=r.output{return Err("noncanonical stdout".into())}fs::write(dir.join(format!("candidate_{w}.stdout")),out).map_err(|e|e.to_string())?;prev=r.digest;v.push(r);}let after=Command::new("rustc").arg("-vV").output().map_err(|e|e.to_string())?;if !after.status.success()||after.stdout!=c.stdout{return Err("compiler changed".into())}let m=manifest(hash(&c.stdout),&v);fs::write(dir.join("manifest.txt"),&m).map_err(|e|e.to_string())?;let h=hash(m.as_bytes());if !verify(dir,h){return Err("archive reconciliation".into())}Ok(h)}
+pub fn verify(dir:&Path,expected:Hash)->bool{check(dir,expected).is_some()}
+fn check(dir:&Path,expected:Hash)->Option<()>{
+let m=fs::read_to_string(dir.join("manifest.txt")).ok()?;if hash(m.as_bytes())!=expected{return None}let mut lines=m.lines();let header=lines.next()?.strip_prefix("SOA105 ")?;let compiler=unhex(header)?;if hash(&fs::read(dir.join("compiler.txt")).ok()?)!=compiler{return None}
+let mut v=vec![];for line in lines{let x:Vec<_>=line.split(' ').collect();if x.len()!=9||v.len()>=12{return None}let w:u8=x[0].parse().ok()?;if w!=v.len()as u8+1{return None}let r=Receipt{width:w,source:unhex(x[1])?,executable:unhex(x[2])?,output:unhex(x[3])?,bits:[x[4].parse().ok()?,x[5].parse().ok()?,x[6].parse().ok()?],previous:unhex(x[7])?,digest:unhex(x[8])?};for(name,h)in [(format!("candidate_{w}.rs"),r.source),(format!("candidate_{w}"),r.executable),(format!("candidate_{w}.stdout"),r.output)]{if hash(&fs::read(dir.join(name)).ok()?)!=h{return None}}let out=r.bits.iter().map(|n|format!("{n}\n")).collect::<String>();if hash(out.as_bytes())!=r.output{return None}v.push(r);}
+if !ev::audit(&v)||manifest(compiler,&v)!=m{return None}Some(())}

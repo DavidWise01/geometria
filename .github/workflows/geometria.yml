@@ -19,6 +19,15 @@ jobs:
       - run: cargo test
       - run: python witness.py && node witness.js && node custody.js && node noble.js && node spectral.js && node isotopes.js && node nuclear-spin.js && node resonance.js && node coherence.js && node quadrupole.js && node tensor.js && node hamiltonian.js && node unitary.js && node noble-quaternion.js && node noble-hopf.js && node noble-clifford.js && node noble-winding.js && node noble-homology.js && node noble-lattice.js && node noble-modular.js && node noble-ancestry.js && node noble-prime.js
       - run: node --check lab.js && node --check square.js && node --check cube.js && node --check tesseract.js && node --check torus.js && node --check clifford.js && node --check hopf.js && node --check quaternion.js && node --check spinor.js && node --check entanglement.js && node --check chrome.js && node --check temporal.js && node --check memory.js
+      - name: Produce SOA105 archive
+        run: cargo run --bin soa105_archive > soa105-checkpoint.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soa105-genome
+          path: |
+            soa105-archive/
+            soa105-checkpoint.txt
+          retention-days: 30
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -28,7 +37,7 @@ jobs:
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):
               body=html.escape(p.read_text())
-              target=pathlib.Path('site/chapters')/(p.name[:2]+'.html')
+              target=pathlib.Path('site/chapters')/(p.name.split('-')[0]+'.html')
               target.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GEOMETRIA</title><style>body{background:#14121f;color:#e9dcbf;max-width:740px;margin:40px auto;padding:20px;font:19px/1.7 Georgia}pre{white-space:pre-wrap;font:inherit}a{color:#c5a5ff}</style><a href="../">Laboratory</a><pre>'+body+'</pre>')
           PY
       - uses: actions/configure-pages@v5

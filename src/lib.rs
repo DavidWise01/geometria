@@ -961,3 +961,5 @@ pub mod soa_evaluation;
 pub mod soa_swarm;
 
 pub mod soa_hive;
+
+pub mod soa_witnesses;

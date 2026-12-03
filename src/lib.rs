@@ -945,3 +945,5 @@ pub mod soa;
 pub mod soa_lab;
 
 pub mod soa_memory;
+
+pub mod soa_forge;

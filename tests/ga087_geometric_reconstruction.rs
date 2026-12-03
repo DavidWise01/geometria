@@ -1,0 +1,9 @@
+type Cell=(usize,usize);
+fn push(out:&mut Vec<u8>,x:usize,n:usize){for j in (0..n).rev(){out.push(((x>>j)&1)as u8);}}
+fn encode(cells:&[Cell])->Option<Vec<u8>>{let mut out=Vec::new();for &(i,j)in cells{if i>=48||j>=36{return None;}let a=i.min(48-i);let b=j.min(36-j);push(&mut out,19*a+b,9);if a>0&&a<24{push(&mut out,usize::from(i>24),1);}if b>0&&b<18{push(&mut out,usize::from(j>18),1);}}Some(out)}
+fn take(bits:&[u8],pos:&mut usize,n:usize)->Option<usize>{let mut x=0;for _ in 0..n{let b=*bits.get(*pos)?;if b>1{return None;}x=x*2+b as usize;*pos+=1;}Some(x)}
+fn decode(bits:&[u8],count:usize)->Option<Vec<Cell>>{if count>bits.len()/9{return None;}let mut pos=0;let mut out=Vec::new();for _ in 0..count{let r=take(bits,&mut pos,9)?;if r>=475{return None;}let(mut a,mut b)=(r/19,r%19);if a>0&&a<24&&take(bits,&mut pos,1)?==1{a=48-a;}if b>0&&b<18&&take(bits,&mut pos,1)?==1{b=36-b;}out.push((a,b));}if pos==bits.len(){Some(out)}else{None}}
+#[test]fn all_cells(){for i in 0..48{for j in 0..36{let p=[(i,j)];let b=encode(&p).unwrap();assert_eq!(decode(&b,1),Some(p.to_vec()));}}}
+#[test]fn complete_stream(){let p:Vec<_>=(0..48).flat_map(|i|(0..36).map(move|j|(i,j))).collect();let b=encode(&p).unwrap();assert_eq!(b.len(),18840);assert_eq!(decode(&b,p.len()),Some(p.clone()));let r:Vec<_>=p.iter().rev().copied().chain(p.iter().copied()).collect();assert_eq!(decode(&encode(&r).unwrap(),r.len()),Some(r.clone()));}
+#[test]fn reserved_and_truncated(){for r in 475..512{let mut b=Vec::new();push(&mut b,r,9);assert_eq!(decode(&b,1),None);}for i in 0..48{for j in 0..36{let b=encode(&[(i,j)]).unwrap();for k in 0..b.len(){assert_eq!(decode(&b[..k],1),None);}let mut t=b.clone();t.push(0);assert_eq!(decode(&t,1),None);}}}
+#[test]fn malformed(){assert_eq!(encode(&[(48,0)]),None);assert_eq!(decode(&[2;9],1),None);assert_eq!(decode(&[],usize::MAX),None);assert_eq!(decode(&[],0),Some(vec![]));}

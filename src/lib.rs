@@ -939,3 +939,5 @@ mod noble_prime_tests{
 
 // GA-099: bounded agentic codec selection.
 pub mod anton;
+
+pub mod soa;

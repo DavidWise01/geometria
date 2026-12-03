@@ -1,0 +1,6 @@
+//! SOA 2.1: bounded search over run-length field widths, no source execution.
+use crate::anton::Cell;
+pub fn encode(s:&[Cell],w:u8)->Option<Vec<u8>>{if !(1..=12).contains(&w)||s.len()>65536||s.iter().any(|&(x,y)|x>=48||y>=36){return None}let mut b=vec![];let mut i=0;while i<s.len(){let mut n=1;while n<(1usize<<w)&&i+n<s.len()&&s[i+n]==s[i]{n+=1}for(v,k)in [(s[i].0*36+s[i].1,11),(n-1,w)]{for j in (0..k).rev(){b.push(((v>>j)&1)as u8)}}i+=n}Some(b)}
+pub fn decode(b:&[u8],n:usize,w:u8)->Option<Vec<Cell>>{if !(1..=12).contains(&w)||n>65536{return None}let mut p=0;let mut out=vec![];let mut take=|k:u8|->Option<usize>{let mut v=0;for _ in 0..k{let x=*b.get(p)?;if x>1{return None}v=v*2+x as usize;p+=1}Some(v)};while out.len()<n{let v=take(11)?;let run=take(w)?+1;if v>=1728||out.len()+run>n{return None}out.extend(std::iter::repeat((v/36,v%36)).take(run))}if p==b.len(){Some(out)}else{None}}
+#[derive(Debug,PartialEq,Eq)]pub struct Report{pub width:u8,pub bits:usize,pub baseline:usize,pub trials:usize}
+pub fn search(s:&[Cell])->Option<Report>{if s.is_empty(){return None}let baseline=encode(s,8)?.len();let mut best=(baseline,8);for w in 1..=12{let b=encode(s,w)?;if decode(&b,s.len(),w).as_deref()!=Some(s){return None}if (b.len(),w)<best{best=(b.len(),w)}}Some(Report{width:best.1,bits:best.0,baseline,trials:12})}

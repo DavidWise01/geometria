@@ -941,3 +941,5 @@ mod noble_prime_tests{
 pub mod anton;
 
 pub mod soa;
+
+pub mod soa_lab;

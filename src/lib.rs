@@ -963,3 +963,5 @@ pub mod soa_swarm;
 pub mod soa_hive;
 
 pub mod soa_witnesses;
+
+pub mod soa_embassy;

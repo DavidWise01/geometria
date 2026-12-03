@@ -1,0 +1,4 @@
+use akashic_geometry::soa_swarm::*;
+#[test]fn specialists(){let grid:Vec<_>=(0..1728).map(|i|(i/36,i%36)).collect();assert_eq!(route(&grid),Some((Strategy::Quotient,18840)));assert_eq!(route(&vec![(41,24);600]),Some((Strategy::Run(10),21)));assert_eq!(route(&[(41,24)]),Some((Strategy::Fixed,11)));assert_eq!(route(&[(0,0)]),Some((Strategy::Quotient,9)));}
+#[test]fn replay(){let x=vec![vec![(41,24);600],vec![(0,0)],vec![(41,24)]];let mut a=Swarm::default();for s in &x{a.step(s).unwrap();}assert!(reconcile(a.records(),&x));let mut q=a.records().to_vec();q[0].bits=0;assert!(!reconcile(&q,&x));assert!(!reconcile(&a.records()[..2],&x));let mut y=x.clone();y[0][0]=(0,0);assert!(!reconcile(a.records(),&y));}
+#[test]fn bounds(){let mut a=Swarm::default();assert!(a.step(&[]).is_none());assert!(a.step(&[(48,0)]).is_none());for _ in 0..LIMIT{assert!(a.step(&[(0,0)]).is_some());}assert!(a.step(&[(0,0)]).is_none());}

@@ -957,3 +957,5 @@ pub mod soa_inheritance;
 pub mod soa_selection;
 
 pub mod soa_evaluation;
+
+pub mod soa_swarm;

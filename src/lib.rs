@@ -951,3 +951,5 @@ pub mod soa_forge;
 pub mod soa_evolution;
 
 pub mod soa_genome;
+
+pub mod soa_inheritance;

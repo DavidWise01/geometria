@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -27,6 +28,25 @@ jobs:
           path: |
             soa105-archive/
             soa105-checkpoint.txt
+          retention-days: 30
+      - name: Acquire exact historical SOA105 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/DavidWise01/geometria/actions/artifacts/15746619389/zip > soa106-parent.zip
+          echo 'e4826801d724aadd3afc3ab7467f834fd3e6b2f12cd9915044d6bbb5ea748c69  soa106-parent.zip' | sha256sum -c -
+          mkdir soa106-parent
+          unzip -q soa106-parent.zip -d soa106-parent
+      - name: Qualify inherited archive
+        run: cargo run --bin soa106_inherit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soa106-lineage
+          path: |
+            soa106-parent/
+            soa106-child/
+            soa106-lineage.txt
+            soa106-checkpoint.txt
           retention-days: 30
       - name: Assemble Pages
         run: |

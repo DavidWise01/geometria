@@ -1,0 +1,3 @@
+use akashic_geometry::{soa_inheritance::*,soa_genome};
+use std::{path::Path,fs};
+fn main(){let parent=Path::new("soa106-parent/soa105-archive");let ph=read_checkpoint(Path::new("soa106-parent/soa105-checkpoint.txt")).expect("original checkpoint");let mut v=vec![];assert!(append(&mut v,parent,ph,(0,[0;32])));let anchor=(1,v[0].digest);let child=Path::new("soa106-child");let ch=soa_genome::create(child).expect("child archive");assert!(append(&mut v,child,ch,anchor));let tip=(2,v[1].digest);assert!(reconcile(&v,&[parent,child],tip));let m=manifest(&v);assert_eq!(restore(&m,tip),Some(v));fs::write("soa106-lineage.txt",m).unwrap();fs::write("soa106-checkpoint.txt",format!("{}\n",hex(tip.1))).unwrap();}

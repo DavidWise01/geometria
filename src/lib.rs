@@ -936,3 +936,6 @@ mod noble_prime_tests{
  #[test]fn cycle_product(){let a=noble_cat_cycles(16).unwrap();let b=noble_cat_cycles(9).unwrap();let c=noble_crt_cycle_product(&a,&b).unwrap();assert_eq!(c,vec![(1,1),(3,5),(4,2),(6,8),(12,1722)]);assert_eq!(c,noble_cat_cycles(144).unwrap());assert_eq!(c.iter().map(|(l,k)|l*k).sum::<u32>(),20736);}
  #[test]fn rejection(){assert!(noble_crt(0,0,4,6).is_none());assert!(noble_crt(16,0,16,9).is_none());assert!(noble_crt_cycle_product(&[(0,1)],&[(1,1)]).is_none());}
 }
+
+// GA-099: bounded agentic codec selection.
+pub mod anton;

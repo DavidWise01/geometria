@@ -1,0 +1,4 @@
+use akashic_geometry::{soa_hive::*,soa_swarm::{self,Strategy}};
+#[test]fn concurrent_parity(){for s in [vec![(41,24);600],(0..1728).map(|i|(i/36,i%36)).collect(),vec![(0,0)],vec![(41,24)]]{for _ in 0..9{assert_eq!(route(&s),soa_swarm::route(&s));}}}
+#[test]fn order_and_faults(){let s=vec![(41,24);600];let mut v=collect(&s).unwrap();assert_eq!(v.len(),14);assert_eq!(reconcile(&s,&v),Some((Strategy::Run(10),21)));v.reverse();assert_eq!(reconcile(&s,&v),Some((Strategy::Run(10),21)));for i in 0..14{let mut q=v.clone();q.rotate_left(i);assert_eq!(reconcile(&s,&q),Some((Strategy::Run(10),21)));let mut q=v.clone();q[i].bits+=1;assert!(reconcile(&s,&q).is_none());let mut q=v.clone();q[i].worker=9;assert!(reconcile(&s,&q).is_none());let mut q=v.clone();q[i]=q[(i+1)%14];assert!(reconcile(&s,&q).is_none());}assert!(reconcile(&s,&v[..13]).is_none());}
+#[test]fn invalid(){assert!(route(&[]).is_none());assert!(route(&[(48,0)]).is_none());}

@@ -959,3 +959,5 @@ pub mod soa_selection;
 pub mod soa_evaluation;
 
 pub mod soa_swarm;
+
+pub mod soa_hive;

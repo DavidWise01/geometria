@@ -1,0 +1,3 @@
+# GA-115 — Sovereign Transaction
+
+New execute interface requires GA114 signed intent preparation, create-new durable retention, exact readback and prepublication reconciliation before GA113 consumption. Postpublication reconciliation must match the signed intent. Recovery is read-only. Existing GA113 APIs remain available; this is an opt-in transaction interface, not system-wide enforcement. Tests exercise occupied intent path, signed transaction and replay. A separate subprocess exits after synchronizing a synthetic pending file; it does not interrupt the actual transaction implementation. Actual process-kill qualification remains outstanding. No automatic retry. .dlw

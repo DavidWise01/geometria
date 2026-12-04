@@ -1,0 +1,3 @@
+# GA-121 — Integrated Embassy Qualification
+
+Nine native scenarios exercise the actual GA120 signed-owner consumption interface, plus a replay attempt with a fresh external directory. Three admission and three ownership signatures are produced using OpenSSL. The callback reads acquisition bytes while the lock is held. Failed authorization must preserve the exact prior registry. External evidence may still be retained for a denied admission because custody precedes admission verification. Callback refusal models missing acknowledgment, not process termination. Tests use one custody domain; signed intent retention is not mandatory in this interface. Recovery remains HOLD. .dlw

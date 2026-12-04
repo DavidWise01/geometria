@@ -27,6 +27,8 @@ jobs:
           grep -x 'SOA_OK = 1' soa-i13.log
       - name: Build WebAssembly
         run: i13-reference/target/debug/i13 build i13/sun_of_anton.i13 -o sun_of_anton.wasm
+      - name: Execute compiled WASM and qualify host gate
+        run: node i13/wasm-parity.mjs sun_of_anton.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13

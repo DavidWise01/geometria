@@ -21,3 +21,6 @@ pub fn consume(dir:&Path,e:Hash,expected:Hash,s:&[Cell],p:Strategy,bits:usize,ke
 
 pub(crate) fn consume_observed(dir:&Path,e:Hash,expected:Hash,s:&[Cell],p:Strategy,bits:usize,keys:&[Vec<u8>],sigs:&[Vec<u8>],c:Hash,observe:&mut impl FnMut(u8))->Option<Hash>{consume_core(dir,e,expected,s,p,bits,keys,sigs,c,observe,&mut |_,_|Some(()))}
 pub fn consume_external(dir:&Path,external:&Path,e:Hash,expected:Hash,s:&[Cell],p:Strategy,bits:usize,keys:&[Vec<u8>],sigs:&[Vec<u8>],c:Hash)->Option<Hash>{consume_core(dir,e,expected,s,p,bits,keys,sigs,c,&mut |_|{},&mut |lock,h|crate::soa_external_owner::retain(lock,external,h))}
+
+/// GA120 opt-in authenticated ownership path. The witness callback runs under the acquired lock.
+pub fn consume_signed_owner(dir:&Path,external:&Path,e:Hash,expected:Hash,s:&[Cell],p:Strategy,bits:usize,keys:&[Vec<u8>],sigs:&[Vec<u8>],c:Hash,ack:&mut impl FnMut(Hash)->Option<Vec<Vec<u8>>>)->Option<Hash>{consume_core(dir,e,expected,s,p,bits,keys,sigs,c,&mut |_|{},&mut |lock,h|{let a=ack(h)?;crate::soa_sovereign_embassy::retain(lock,external,h,e,keys,&a)?;Some(())})}

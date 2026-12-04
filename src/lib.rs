@@ -971,3 +971,5 @@ pub mod soa_consumption;
 pub mod soa_finality;
 
 pub mod soa_transaction;
+
+pub mod soa_recovery;

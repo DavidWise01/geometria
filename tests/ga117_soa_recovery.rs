@@ -1,0 +1,3 @@
+use akashic_geometry::soa_recovery::*;
+#[test]fn process_identity(){let o=current().unwrap();assert_eq!(liveness(&o),Liveness::Active);let mut q=o.clone();q.start+=1;assert_eq!(liveness(&q),Liveness::Inactive);q.boot="unknown".into();assert_eq!(liveness(&q),Liveness::Unknown);}
+#[test]fn exited_child(){let mut c=std::process::Command::new("sleep").arg("30").spawn().unwrap();let mut o=current().unwrap();o.pid=c.id();let s=std::fs::read_to_string(format!("/proc/{}/stat",o.pid)).unwrap();o.start=s.rsplit_once(')').unwrap().1.split_whitespace().nth(19).unwrap().parse().unwrap();assert_eq!(liveness(&o),Liveness::Active);c.kill().unwrap();c.wait().unwrap();assert_eq!(liveness(&o),Liveness::Inactive);}

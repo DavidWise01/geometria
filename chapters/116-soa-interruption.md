@@ -1,0 +1,3 @@
+# GA-116 — Interruption Laboratory
+
+Instrument the actual GA115 transaction and GA113 write path with observational callbacks. Production interfaces use no-op callbacks. Five subprocess exit boundaries: retained intent; synchronized pending snapshot; rename; synchronized directory; returned consumption before final reconciliation. Parent process checks original intent commitment, observed registry and lock/pending remnants. Exit is controlled process termination, not power-loss or arbitrary SIGKILL. The post-rename observation is not proof of durable commit before directory synchronization. No automatic cleanup or retry. Legacy APIs remain callable. .dlw

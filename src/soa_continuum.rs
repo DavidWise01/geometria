@@ -1,0 +1,11 @@
+//! GA126: archive-bound chronological succession.
+use crate::{soa_archive as a,soa_seal as s,soa_lock_owner as o,soa_consumption as c,soa_witnesses::Hash};
+use std::{fs,io::{Read,Write},path::Path};
+pub const LIMIT:usize=1024;
+pub const SIZE:usize=142;
+fn read(p:&Path,max:usize)->Option<Vec<u8>>{let mut b=Vec::new();fs::File::open(p).ok()?.take((max+1)as u64).read_to_end(&mut b).ok()?;if b.len()>max{return None}Some(b)}
+fn record(i:usize,prior:Hash,seal:Hash,archive:Hash)->Vec<u8>{let mut b=b"SOA126".to_vec();b.extend((i as u64).to_be_bytes());b.extend(prior);b.extend(seal);b.extend(archive);let h=o::hash(&b);b.extend(h);b}
+fn name(dir:&Path,i:usize)->std::path::PathBuf{dir.join(format!("{i:04}.link"))}
+fn evidence(archives:&Path,i:usize,seal:Hash,archive:Hash,e:Hash,previous:Hash)->Option<Hash>{let d=archives.join(format!("{i:04}"));if !a::inspect(&d,archive,seal,e){return None}let x=s::decode(&read(&d.join("seal"),166)?,seal)?;let intent=read(&d.join("intent"),140760)?;if intent.get(6..38)?!=previous{return None}let registry=read(&d.join("registry"),140362)?;if o::hash(&registry)!=x.snapshot||c::decode(&registry,e,(0,[0;32]))?.len()!=i{return None}Some(x.snapshot)}
+pub fn verify(dir:&Path,archives:&Path,count:usize,head:Hash,e:Hash)->Option<Hash>{if count>LIMIT||fs::read_dir(dir).ok()?.count()!=count{return None}let mut prior=[0;32];let mut snapshot=o::hash(&c::encode(e,&[])?);for i in 1..=count{let b=read(&name(dir,i),SIZE)?;if b.len()!=SIZE{return None}let seal:Hash=b[46..78].try_into().ok()?;let archive:Hash=b[78..110].try_into().ok()?;if record(i,prior,seal,archive)!=b{return None}snapshot=evidence(archives,i,seal,archive,e,snapshot)?;prior=o::hash(&b);}if prior!=head{return None}Some(snapshot)}
+pub fn append(dir:&Path,archives:&Path,count:usize,head:Hash,e:Hash,seal:Hash,archive:Hash)->Option<Hash>{if count>=LIMIT{return None}let previous=verify(dir,archives,count,head,e)?;evidence(archives,count+1,seal,archive,e,previous)?;let b=record(count+1,head,seal,archive);let p=name(dir,count+1);let mut f=fs::OpenOptions::new().write(true).create_new(true).open(&p).ok()?;f.write_all(&b).ok()?;f.sync_all().ok()?;fs::File::open(dir).ok()?.sync_all().ok()?;let h=o::hash(&b);verify(dir,archives,count+1,h,e)?;Some(h)}

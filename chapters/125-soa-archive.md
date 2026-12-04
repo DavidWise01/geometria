@@ -1,0 +1,3 @@
+# GA-125 — Akashic Archive
+
+Five original evidence files and a canonical 186-byte manifest (domain plus five length/digest pairs). Retention uses bounded reads, create-new directory/files, synchronization and complete readback. Inspection authenticates historical evidence via GA123 against the archived snapshot rather than the live registry. Tests use an actual signed GA122 transaction, reject duplicate retention and corrupted copies of each of six files, then remove the temporary fixture originals and verify the retained archive. Maximum payload 282018 bytes including manifest. Partial archive writes remain HOLD; no automatic cleanup. Independent external custody, chain-wide historical archive binding and atomic publication are not implemented. .dlw

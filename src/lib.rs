@@ -985,3 +985,5 @@ pub mod soa_unified;
 pub mod soa_seal;
 
 pub mod soa_seal_chain;
+
+pub mod soa_archive;

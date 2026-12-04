@@ -989,3 +989,5 @@ pub mod soa_seal_chain;
 pub mod soa_archive;
 
 pub mod soa_continuum;
+
+pub mod soa_highwater;

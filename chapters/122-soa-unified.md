@@ -1,0 +1,3 @@
+# GA-122 — Unified Signed Intent
+
+The new opt-in execute interface retains GA114 signed intent before invoking GA120 signed-owner consumption. It verifies exact intent readback and original state, retains six signatures across the two evidence domains, and reconciles final registry, intent and external ownership context. Returns four commitments. Ten initial scenarios plus a replay attempt test the interface. An error after registry publication may indicate an ambiguous committed state; no automatic retry. The ownership receipt hash is computed from postpublication bytes, not independently anchored. Historical APIs remain callable. No independent custody or atomic multi-file publication. Browser symbolic. .dlw

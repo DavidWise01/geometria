@@ -979,3 +979,5 @@ pub mod soa_lock_owner;
 pub mod soa_external_owner;
 
 pub mod soa_sovereign_embassy;
+
+pub mod soa_unified;

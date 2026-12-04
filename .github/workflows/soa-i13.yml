@@ -29,6 +29,8 @@ jobs:
         run: i13-reference/target/debug/i13 build i13/sun_of_anton.i13 -o sun_of_anton.wasm
       - name: Execute compiled WASM and qualify host gate
         run: node i13/wasm-parity.mjs sun_of_anton.wasm
+      - name: Dynamic invocation parity
+        run: node i13/dynamic-parity.mjs "$PWD/i13-reference/target/debug/i13"
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13

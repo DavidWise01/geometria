@@ -973,3 +973,5 @@ pub mod soa_finality;
 pub mod soa_transaction;
 
 pub mod soa_recovery;
+
+pub mod soa_lock_owner;

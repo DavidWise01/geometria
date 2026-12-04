@@ -59,6 +59,12 @@ jobs:
           i13-reference/target/debug/i13 build i13/sun_of_anton.i13 -o sun_of_anton.wasm
           node i13/wasm-parity.mjs sun_of_anton.wasm
           node i13/dynamic-parity.mjs "$PWD/i13-reference/target/debug/i13"
+      - name: Build reusable Cortex with explicit local ABI adapter
+        run: |
+          python i13/export-anton.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 build i13/anton_core.i13 -o anton_cortex.wasm
+          node i13/cortex-parity.mjs anton_cortex.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -66,6 +72,7 @@ jobs:
           cp *.html *.js site/
           cp soa-i13-runtime.mjs sun_of_anton.wasm site/
           cp soa-i13-invoke.mjs i13/anton_core.i13 site/
+          cp soa-i13-cortex.mjs anton_cortex.wasm site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

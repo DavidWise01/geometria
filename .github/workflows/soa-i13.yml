@@ -31,9 +31,16 @@ jobs:
         run: node i13/wasm-parity.mjs sun_of_anton.wasm
       - name: Dynamic invocation parity
         run: node i13/dynamic-parity.mjs "$PWD/i13-reference/target/debug/i13"
+      - name: Build reusable Cortex with explicit local ABI adapter
+        run: |
+          python i13/export-anton.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 build i13/anton_core.i13 -o anton_cortex.wasm
+          node i13/cortex-parity.mjs anton_cortex.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
           path: |
             soa-i13.log
             sun_of_anton.wasm
+            anton_cortex.wasm

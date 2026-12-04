@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SUN OF ANTON · I13</title><style>body{background:#090715;color:#eee;font:17px system-ui;max-width:850px;margin:auto;padding:20px}h1,a{color:#e5c778}pre{overflow:auto;background:#151125;padding:16px;font-size:13px}canvas{width:100%}</style><h1>SUN OF ANTON · I-13</h1><a href="index.html">GEOMETRIA</a> · <a href="https://github.com/DavidWise01/I13-H1.1/tree/b246828df7cba45c47156e39195b27e41f135bcd">Pinned I13 reference</a><canvas width="800" height="300"></canvas><p>n1 HOLD · p0 FLAY · p1 PROCEED to capability gate</p><p>Source preview, not a running I13 VM.</p><pre>// SUN OF ANTON / I-13 H1.1
+// .dlw | deterministic semantic mirror; host evidence is not simulated proof.
+// n1 HOLD; p0 FLAY; p1 PROCEED to separate capability gate.
+I N1 &lt;- -1
+I P0 &lt;- 0
+I P1 &lt;- 1
+I LIMIT &lt;- 1024
+I WITNESSES &lt;- 3
+I FRAME_LIMIT &lt;- 4096
+
+def trit_valid(I t) {
+    if t == N1 { -&gt; 1 }
+    if t == P0 { -&gt; 1 }
+    if t == P1 { -&gt; 1 }
+    -&gt; 0
+}
+def meet(I a, I b) {
+    if trit_valid(a) == 0 { -&gt; N1 }
+    if trit_valid(b) == 0 { -&gt; N1 }
+    if a == N1 { -&gt; N1 }
+    if b == N1 { -&gt; N1 }
+    if a == P0 { -&gt; P0 }
+    if b == P0 { -&gt; P0 }
+    -&gt; P1
+}
+def embassy(I identity, I fitness, I ancestry) {
+    -&gt; meet(meet(identity, fitness), ancestry)
+}
+def temporal(I prior, I next, I used) {
+    if prior &lt; 0 { -&gt; N1 }
+    if prior % 1 != 0 { -&gt; N1 }
+    if prior &gt;= LIMIT { -&gt; N1 }
+    if next != prior + 1 { -&gt; N1 }
+    if used == 1 { -&gt; N1 }
+    if used == 0 { -&gt; P1 }
+    -&gt; P0
+}
+// I-13 owns decision policy; host owns evidence acquisition and crypto.
+def anton(I a1, I a2, I a3, I o1, I o2, I o3,
+          I intent, I archive, I highwater, I cv,
+          I prior, I next, I used, I debt) {
+    I admission &lt;- embassy(a1, a2, a3)
+    I ownership &lt;- embassy(o1, o2, o3)
+    I evidence &lt;- meet(admission, ownership)
+    evidence &lt;- meet(evidence, intent)
+    evidence &lt;- meet(evidence, archive)
+    evidence &lt;- meet(evidence, highwater)
+    evidence &lt;- meet(evidence, cv)
+    evidence &lt;- meet(evidence, temporal(prior, next, used))
+    if evidence == N1 { -&gt; N1 }
+    if debt &lt; 0 { -&gt; N1 }
+    if debt &gt; 0 { -&gt; P0 }
+    -&gt; evidence
+}
+I SOA_READY &lt;- anton(1,1,1,1,1,1,1,1,1,1,0,1,0,0)
+I SOA_FLAY &lt;- anton(1,1,1,1,1,1,1,0,1,1,0,1,0,0)
+I SOA_HOLD &lt;- anton(1,1,1,1,-1,1,1,1,1,1,0,1,0,0)
+I SOA_DEBT &lt;- anton(1,1,1,1,1,1,1,1,1,1,0,1,0,2)
+I SOA_REPLAY &lt;- anton(1,1,1,1,1,1,1,1,1,1,0,1,1,0)
+I SOA_ROLLBACK &lt;- anton(1,1,1,1,1,1,1,1,1,1,3,2,0,0)
+I SOA_CAPACITY &lt;- anton(1,1,1,1,1,1,1,1,1,1,1024,1025,0,0)
+I SOA_CV &lt;- anton(1,1,1,1,1,1,1,1,1,-1,0,1,0,0)
+I SOA_BAD_TRIT &lt;- anton(1,1,2,1,1,1,1,1,1,1,0,1,0,0)
+I SOA_OK &lt;- (SOA_READY == 1) * (SOA_FLAY == 0) * (SOA_HOLD == -1) * (SOA_DEBT == 0) * (SOA_REPLAY == -1) * (SOA_ROLLBACK == -1) * (SOA_CAPACITY == -1) * (SOA_CV == -1) * (SOA_BAD_TRIT == -1)
+</pre><script>const g=document.querySelector('canvas').getContext('2d');function draw(t){g.clearRect(0,0,800,300);for(let k=0;k<3;k++){let x=150+250*k;g.strokeStyle=['#a78bfa','#d4b45f','#ffad47'][k];for(let i=0;i<36;i++){g.beginPath();g.ellipse(x,150,85,28,i*Math.PI/36+t*.0001,0,2*Math.PI);g.stroke()}g.fillStyle='#fff1bd';g.fillText(['HOLD','FLAY','PROCEED'][k],x-25,150)}requestAnimationFrame(draw)}requestAnimationFrame(draw)</script>

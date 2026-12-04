@@ -1,0 +1,35 @@
+name: SOA I13 qualification
+on:
+  push:
+    paths:
+      - 'i13/**'
+      - '.github/workflows/soa-i13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  i13:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: DavidWise01/I13-H1.1
+          ref: b246828df7cba45c47156e39195b27e41f135bcd
+          path: i13-reference
+      - name: Build pinned compiler
+        run: cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+      - name: Check and run SOA
+        run: |
+          set -euo pipefail
+          i13-reference/target/debug/i13 check i13/sun_of_anton.i13
+          i13-reference/target/debug/i13 run i13/sun_of_anton.i13 | tee soa-i13.log
+          grep -x 'SOA_OK = 1' soa-i13.log
+      - name: Build WebAssembly
+        run: i13-reference/target/debug/i13 build i13/sun_of_anton.i13 -o sun_of_anton.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soa-i13
+          path: |
+            soa-i13.log
+            sun_of_anton.wasm

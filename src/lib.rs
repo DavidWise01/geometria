@@ -981,3 +981,5 @@ pub mod soa_external_owner;
 pub mod soa_sovereign_embassy;
 
 pub mod soa_unified;
+
+pub mod soa_seal;

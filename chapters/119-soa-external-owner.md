@@ -1,0 +1,3 @@
+# GA-119 — External Ownership Witness
+
+New opt-in consume_external path requires create-new retention of exact acquisition owner bytes outside the ledger directory, file and directory synchronization, and readback before registry mutation. Existing APIs remain callable. Separate directories are not independent custody: writer permissions, filesystem aliases, symlink races, external attestation, and three witness signatures remain unresolved. The retained receipt is one-use per external directory. Tests cover synthetic ownership, wrong hash, internal destination, duplicate retention and 150 byte mutations. Recovery remains read-only HOLD. .dlw

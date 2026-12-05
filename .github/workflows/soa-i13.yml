@@ -180,6 +180,14 @@ jobs:
         run: node i13/sixfold-parity.mjs string11m_relation.wasm
       - name: Qualify signed temporal witness
         run: node i13/witness-parity.mjs string11m_relation.wasm
+      - name: Acquire and qualify frozen historical witnesses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/DavidWise01/geometria/actions/artifacts/15950493708/zip > soa-witness-32-original.zip
+          gh api /repos/DavidWise01/geometria/actions/artifacts/15950208573/zip > soa-witness-33-original.zip
+          python i13/witness-frozen-inventory.py
+          node i13/witness-frozen-parity.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -246,3 +254,6 @@ jobs:
             soa-sixfold-report.json
             soa-witness-checkpoint.json
             soa-witness-report.json
+            soa-witness-32-original.zip
+            soa-witness-33-original.zip
+            soa-frozen-witness-report.json

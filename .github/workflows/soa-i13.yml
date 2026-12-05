@@ -170,6 +170,8 @@ jobs:
           grep -x 'RELATION_OK = 1' soa-relational.log
           i13-reference/target/debug/i13 build i13/string11m_relation.i13 -o string11m_relation.wasm
           node i13/relational-parity.mjs string11m_relation.wasm
+      - name: Qualify relational Akasha
+        run: node i13/akasha-parity.mjs string11m_relation.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -230,3 +232,4 @@ jobs:
             soa-relational.log
             string11m_relation.wasm
             soa-relational-report.json
+            soa-akasha-report.json

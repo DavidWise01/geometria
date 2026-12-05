@@ -197,6 +197,8 @@ jobs:
           node i13/native-embassy-parity.mjs string11m_embassy.wasm
       - name: Qualify hegemonic execution receipt
         run: node i13/hegemonic-parity.mjs string11m_embassy.wasm
+      - name: Qualify diodic execution receipt
+        run: node i13/diodic-receipt-parity.mjs string11m_embassy.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -275,3 +277,4 @@ jobs:
             string11m_embassy.wasm
             soa-hegemonic-receipt.json
             soa-hegemonic-report.json
+            soa-diodic-execution-report.json

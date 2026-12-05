@@ -1,0 +1,78 @@
+// STRING-11M-025: temporal polarity admission.
+def diode(I past,I present,I future,I prior,I next,I count) {
+    if past != -1 { -> -1 }
+    if present != 1 { -> -1 }
+    if future != -1 { -> -1 }
+    if prior < 0 { -> -1 }
+    if prior % 1 != 0 { -> -1 }
+    if count != prior { -> -1 }
+    if prior >= 1024 { -> -1 }
+    if next != prior + 1 { -> -1 }
+    -> 1
+}
+I DIODE_OK <- (diode(-1,1,-1,0,1,0)==1)*(diode(1,1,-1,0,1,0)==-1)*(diode(-1,-1,-1,0,1,0)==-1)*(diode(-1,1,1,0,1,0)==-1)*(diode(-1,1,-1,1024,1025,1024)==-1)*(diode(-1,1,-1,1,1,1)==-1)*(diode(-1,1,-1,1,2,0)==-1)
+
+def interaction(I op,I x,I y) {
+    if op < 0 { -> -1 }
+    if op > 3 { -> -1 }
+    if op % 1 != 0 { -> -1 }
+    if x < 0 { -> -1 }
+    if y < 0 { -> -1 }
+    if x > 1024 { -> -1 }
+    if y > 1024 { -> -1 }
+    if x % 1 != 0 { -> -1 }
+    if y % 1 != 0 { -> -1 }
+    if op == 0 {
+        if x > 0 {
+            if y < 1024 { -> x - 1 }
+        }
+        -> x
+    }
+    if op == 1 {
+        I delta <- x - y
+        -> x - (delta - delta % 2) / 2
+    }
+    if op == 2 { -> y }
+    I total <- x + y
+    if total <= 1024 { -> total }
+    -> (total - total % 2) / 2
+}
+I INTERACTION_OK <- (interaction(0,1,2)==0)*(interaction(1,1,4)==2)*(interaction(2,1,4)==4)*(interaction(3,1,4)==5)*(interaction(3,1024,1023)==1023)*(interaction(0,1,1024)==1)*(interaction(4,1,2)==-1)
+
+def relation(I a,I b,I ab,I cb,I ca) {
+    if ab != 1 { -> -1 }
+    if cb != 1 { -> -1 }
+    if ca != 1 { -> -1 }
+    if a == 1 {
+        if b == 2 { -> 1 }
+    }
+    if a == 2 {
+        if b == 3 { -> 1 }
+    }
+    if a == 3 {
+        if b == 4 { -> 1 }
+    }
+    if a == 3 {
+        if b == 5 { -> 1 }
+    }
+    if a == 5 {
+        if b == 6 { -> 1 }
+    }
+    if a == 5 {
+        if b == 7 { -> 1 }
+    }
+    if a == 7 {
+        if b == 8 { -> 1 }
+    }
+    if a == 8 {
+        if b == 9 { -> 1 }
+    }
+    if a == 8 {
+        if b == 10 { -> 1 }
+    }
+    if a == 10 {
+        if b == 11 { -> 1 }
+    }
+    -> -1
+}
+I RELATION_OK <- (relation(1,2,1,1,1)==1)*(relation(10,11,1,1,1)==1)*(relation(1,11,1,1,1)==-1)*(relation(2,1,1,1,1)==-1)*(relation(1,2,0,1,1)==-1)

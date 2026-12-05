@@ -162,6 +162,14 @@ jobs:
           grep -x 'INTERACTION_OK = 1' soa-native.log
           i13-reference/target/debug/i13 build i13/string11m_interaction.i13 -o string11m_interaction.wasm
           node i13/native-sun-parity.mjs string11m_interaction.wasm
+      - name: Qualify recursive relational sun
+        run: |
+          python i13/export-relation.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/string11m_relation.i13 | tee soa-relational.log
+          grep -x 'RELATION_OK = 1' soa-relational.log
+          i13-reference/target/debug/i13 build i13/string11m_relation.i13 -o string11m_relation.wasm
+          node i13/relational-parity.mjs string11m_relation.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -219,3 +227,6 @@ jobs:
             soa-native-report.json
             string11m_interaction.wasm
             soa-native.log
+            soa-relational.log
+            string11m_relation.wasm
+            soa-relational-report.json

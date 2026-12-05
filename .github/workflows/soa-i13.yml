@@ -199,6 +199,8 @@ jobs:
         run: node i13/hegemonic-parity.mjs string11m_embassy.wasm
       - name: Qualify diodic execution receipt
         run: node i13/diodic-receipt-parity.mjs string11m_embassy.wasm
+      - name: Qualify restitution witness
+        run: node i13/restitution-parity.mjs string11m_embassy.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -278,3 +280,4 @@ jobs:
             soa-hegemonic-receipt.json
             soa-hegemonic-report.json
             soa-diodic-execution-report.json
+            soa-restitution-report.json

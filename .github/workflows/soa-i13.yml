@@ -135,11 +135,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api /repos/DavidWise01/geometria/actions/artifacts/15943233687/zip > soa-frozen-original.zip
+          cp archives/soa-i13-021/original.zip soa-frozen-original.zip
           python i13/frozen-inventory.py
           node i13/frozen-parity.mjs
       - name: Qualify published frozen copy
         run: python i13/immortal-parity.py
+      - name: Qualify STRING-11M interaction model
+        run: node i13/string11m-parity.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13

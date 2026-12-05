@@ -96,6 +96,12 @@ jobs:
           node i13/sovereign-parity.mjs anton_evolve.wasm anton_sovereign.wasm
       - name: Qualify persistent signed succession
         run: node i13/eternal-parity.mjs anton_evolve.wasm anton_sovereign.wasm
+      - name: Qualify deterministic I13 candidate generation
+        run: |
+          i13-reference/target/debug/i13 run i13/anton_generate.i13 | tee soa-generate.log
+          grep -x 'GENERATE_OK = 1' soa-generate.log
+          i13-reference/target/debug/i13 build i13/anton_generate.i13 -o anton_generate.wasm
+          node i13/generate-parity.mjs anton_generate.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -109,6 +115,7 @@ jobs:
           cp anton_evolve.wasm soa-i13-evolve.mjs soa-evolution-receipt.json site/
           cp anton_sovereign.wasm soa-i13-sovereign.mjs soa-sovereign-receipt.json site/
           cp soa-eternal-state.json soa-eternal-link.json site/
+          cp anton_generate.wasm soa-generative-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

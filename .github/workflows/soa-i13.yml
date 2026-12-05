@@ -148,6 +148,12 @@ jobs:
           i13-reference/target/debug/i13 run i13/string11m_diode.i13 | tee soa-diode.log
           grep -x 'DIODE_OK = 1' soa-diode.log
           node i13/diode-parity.mjs
+      - name: Qualify compiled recursive machina
+        run: |
+          python i13/export-diode.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 build i13/string11m_diode.i13 -o string11m_diode.wasm
+          node i13/machina-parity.mjs string11m_diode.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -200,3 +206,5 @@ jobs:
             soa-frozen-report.json
             soa-immortal.zip
             soa-diode.log
+            string11m_diode.wasm
+            soa-machina-report.json

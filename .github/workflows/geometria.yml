@@ -175,12 +175,18 @@ jobs:
           i13-reference/target/debug/i13 run i13/string11m_diode.i13 | tee soa-diode.log
           grep -x 'DIODE_OK = 1' soa-diode.log
           node i13/diode-parity.mjs
+      - name: Qualify compiled recursive machina
+        run: |
+          python i13/export-diode.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 build i13/string11m_diode.i13 -o string11m_diode.wasm
+          node i13/machina-parity.mjs string11m_diode.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
           cp index.html fibonacci.html square.html cube.html tesseract.html lab.js square.js cube.js tesseract.js torus.js clifford.html clifford.js hopf.html hopf.js quaternion.html quaternion.js spinor.html spinor.js entanglement.html entanglement.js chrome.html chrome.js temporal.html temporal.js memory.html memory.js witness.html witness.js witness-fixtures.txt custody.html custody.js noble.html noble.js spectral.html spectral.js isotopes.html isotopes.js nuclear-spin.html nuclear-spin.js resonance.html resonance.js coherence.html coherence.js quadrupole.html quadrupole.js tensor.html tensor.js hamiltonian.html hamiltonian.js unitary.html unitary.js noble-quaternion.html noble-quaternion.js noble-hopf.html noble-hopf.js noble-clifford.html noble-clifford.js noble-winding.html noble-winding.js noble-homology.html noble-homology.js noble-lattice.html noble-lattice.js noble-modular.html noble-modular.js noble-ancestry.html noble-ancestry.js noble-prime.html noble-prime.js site/
           cp *.html *.js site/
-          cp soa-string11m.mjs soa-string11m-temporal.mjs site/
+          cp soa-string11m.mjs soa-string11m-temporal.mjs soa-string11m-machina.mjs string11m_diode.wasm soa-machina-report.json site/
           cp soa-i13-runtime.mjs sun_of_anton.wasm site/
           cp soa-i13-invoke.mjs i13/anton_core.i13 site/
           cp soa-i13-cortex.mjs soa-i13-memory.mjs anton_cortex.wasm site/

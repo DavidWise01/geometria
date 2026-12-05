@@ -154,6 +154,14 @@ jobs:
           cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
           i13-reference/target/debug/i13 build i13/string11m_diode.i13 -o string11m_diode.wasm
           node i13/machina-parity.mjs string11m_diode.wasm
+      - name: Qualify native interaction sun
+        run: |
+          python i13/export-interaction.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/string11m_interaction.i13 | tee soa-native.log
+          grep -x 'INTERACTION_OK = 1' soa-native.log
+          i13-reference/target/debug/i13 build i13/string11m_interaction.i13 -o string11m_interaction.wasm
+          node i13/native-sun-parity.mjs string11m_interaction.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -208,3 +216,6 @@ jobs:
             soa-diode.log
             string11m_diode.wasm
             soa-machina-report.json
+            soa-native-report.json
+            string11m_interaction.wasm
+            soa-native.log

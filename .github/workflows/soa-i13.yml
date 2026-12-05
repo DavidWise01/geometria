@@ -122,6 +122,8 @@ jobs:
           grep -x 'EMBASSY_OK = 1' soa-embassy.log
           i13-reference/target/debug/i13 build i13/anton_embassy.i13 -o anton_embassy.wasm
           node i13/embassy-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
+      - name: Qualify persistent contextual continuum
+        run: node i13/continuum-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -162,3 +164,5 @@ jobs:
             anton_embassy.wasm
             soa-embassy.log
             soa-embassy-receipt.json
+            soa-continuum-state.json
+            soa-continuum-link.json

@@ -150,6 +150,8 @@ jobs:
           grep -x 'EMBASSY_OK = 1' soa-embassy.log
           i13-reference/target/debug/i13 build i13/anton_embassy.i13 -o anton_embassy.wasm
           node i13/embassy-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
+      - name: Qualify persistent contextual continuum
+        run: node i13/continuum-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -170,6 +172,7 @@ jobs:
           cp anton_environment.wasm soa-i13-environment.mjs soa-environment-receipt.json site/
           cp anton_adaptive.wasm soa-i13-adaptive.mjs soa-adaptive-receipt.json site/
           cp anton_embassy.wasm soa-i13-embassy.mjs soa-embassy-receipt.json site/
+          cp soa-continuum-state.json soa-continuum-link.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

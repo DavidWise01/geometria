@@ -1,0 +1,15 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {environment,contexts,environments} from '../soa-i13-environment.mjs';
+const bytes=await readFile(process.argv[2]),run=await environment(bytes),scores=[],vector=[];
+const action=(g,[h,f,p,a,d])=>h?1:f||d>=((g>>4)&3)+1?2:d||!p||a>(g&3)||p<((g>>2)&3)+1?0:3;
+const envs=environments;
+const utility=(e,v,s)=>{const [h,f,p,a,d]=v;const [life,mag,threshold,observe,investigate]=envs[e];if(h)return s===1?8:-16;if(f)return s===2?8:-16;if(d)return s===3?-32:s===2?(d>=threshold?8:-investigate):d>=threshold?-observe:4;if(p>=mag&&a<=life)return s===3?12:s===0?-observe:-investigate;return s===0?4:s===3?-16:-investigate;};
+for(let g=0;g<64;g++){let row=[];for(let e=0;e<3;e++){let total=0;for(const v of contexts()){const got=run(g,e,v);assert.equal(got,utility(e,v,action(g,v)));total+=got;vector.push(got+32);}row.push(total);}scores.push(row);}
+assert.deepEqual(scores,[[3860,3866,3362],[3916,3852,3387],[3972,3772,3412],[4028,3692,3332],[3846,3886,3382],[3888,3892,3427],[3930,3832,3472],[3972,3772,3412],[3832,3906,3367],[3860,3932,3397],[3888,3892,3427],[3916,3852,3387],[3818,3893,3352],[3832,3906,3367],[3846,3886,3382],[3860,3866,3362],[3610,3641,3512],[3666,3627,3537],[3722,3547,3562],[3778,3467,3482],[3596,3661,3532],[3638,3667,3577],[3680,3607,3622],[3722,3547,3562],[3582,3681,3517],[3610,3707,3547],[3638,3667,3577],[3666,3627,3537],[3568,3668,3502],[3582,3681,3517],[3596,3661,3532],[3610,3641,3512],[3360,3416,3662],[3416,3402,3687],[3472,3322,3712],[3528,3242,3632],[3346,3436,3682],[3388,3442,3727],[3430,3382,3772],[3472,3322,3712],[3332,3456,3667],[3360,3482,3697],[3388,3442,3727],[3416,3402,3687],[3318,3443,3652],[3332,3456,3667],[3346,3436,3682],[3360,3416,3662],[3110,3191,3387],[3166,3177,3412],[3222,3097,3437],[3278,3017,3357],[3096,3211,3407],[3138,3217,3452],[3180,3157,3497],[3222,3097,3437],[3082,3231,3392],[3110,3257,3422],[3138,3217,3452],[3166,3177,3412],[3068,3218,3377],[3082,3231,3392],[3096,3211,3407],[3110,3191,3387]]);
+const robust=scores.map(s=>Math.min(...s)),winner=robust.indexOf(Math.max(...robust));assert.equal(winner,22);assert.equal(vector.length,96000);
+for(const [g,e,v] of [[64,0,[0,0,0,0,0]],[0,3,[0,0,0,0,0]],[0,0,new Array(5)],[0,0,[0,0,0,-1,0]]])assert.throws(()=>run(g,e,v));
+const previous=JSON.parse(await readFile('soa-temporal-receipt.json','utf8'));assert.equal(previous.incumbent,11);
+const sha=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
+const receipt={domain:'SOA-I13-015',prior:previous.digest,module:await sha(bytes),environments,scores,robust,winner,incumbent:11,count:vector.length,vector:await sha(Uint8Array.from(vector)),authority:'NONE',decision:'HOLD_PENDING_SUCCESSION'};
+receipt.digest=await sha(new TextEncoder().encode(JSON.stringify(receipt)));await writeFile('soa-environment-receipt.json',JSON.stringify(receipt,null,2),{flag:'wx'});console.log('ENVIRONMENT: 96000 utility comparisons; robust candidate '+winner+'; authority NONE');

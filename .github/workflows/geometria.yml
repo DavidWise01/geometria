@@ -126,6 +126,14 @@ jobs:
           grep -x 'TEMPORAL_OK = 1' soa-temporal.log
           i13-reference/target/debug/i13 build i13/anton_temporal.i13 -o anton_temporal.wasm
           node i13/temporal-genome-parity.mjs anton_temporal.wasm
+      - name: Qualify environmental genome utility
+        run: |
+          python i13/export-environment.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_environment.i13 | tee soa-environment.log
+          grep -x 'ENV_OK = 1' soa-environment.log
+          i13-reference/target/debug/i13 build i13/anton_environment.i13 -o anton_environment.wasm
+          node i13/environment-parity.mjs anton_environment.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -143,6 +151,7 @@ jobs:
           cp anton_cosmos.wasm soa-i13-cosmos.mjs soa-cosmos-receipt.json site/
           cp anton_universe.wasm soa-i13-universe.mjs soa-universe-receipt.json site/
           cp anton_temporal.wasm soa-i13-temporal.mjs soa-temporal-receipt.json site/
+          cp anton_environment.wasm soa-i13-environment.mjs soa-environment-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

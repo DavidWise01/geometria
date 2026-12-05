@@ -1,0 +1,13 @@
+// STRING-11M-025: temporal polarity admission.
+def diode(I past,I present,I future,I prior,I next,I count) {
+    if past != -1 { -> -1 }
+    if present != 1 { -> -1 }
+    if future != -1 { -> -1 }
+    if prior < 0 { -> -1 }
+    if prior % 1 != 0 { -> -1 }
+    if count != prior { -> -1 }
+    if prior >= 1024 { -> -1 }
+    if next != prior + 1 { -> -1 }
+    -> 1
+}
+I DIODE_OK <- (diode(-1,1,-1,0,1,0)==1)*(diode(1,1,-1,0,1,0)==-1)*(diode(-1,-1,-1,0,1,0)==-1)*(diode(-1,1,1,0,1,0)==-1)*(diode(-1,1,-1,1024,1025,1024)==-1)*(diode(-1,1,-1,1,1,1)==-1)*(diode(-1,1,-1,1,2,0)==-1)

@@ -142,6 +142,12 @@ jobs:
         run: python i13/immortal-parity.py
       - name: Qualify STRING-11M interaction model
         run: node i13/string11m-parity.mjs
+      - name: Qualify temporal diode
+        run: |
+          i13-reference/target/debug/i13 check i13/string11m_diode.i13
+          i13-reference/target/debug/i13 run i13/string11m_diode.i13 | tee soa-diode.log
+          grep -x 'DIODE_OK = 1' soa-diode.log
+          node i13/diode-parity.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -193,3 +199,4 @@ jobs:
             soa-frozen-original.zip
             soa-frozen-report.json
             soa-immortal.zip
+            soa-diode.log

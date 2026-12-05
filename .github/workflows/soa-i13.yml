@@ -128,6 +128,8 @@ jobs:
         run: node i13/archive-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - name: Qualify signed external checkpoint fixture
         run: node i13/external-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
+      - name: Qualify portable contextual evidence archive
+        run: node i13/portable-parity.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -173,3 +175,6 @@ jobs:
             soa-archive-receipt.json
             soa-external-checkpoint.json
             soa-external-result.json
+            soa-portable-archive.json
+            soa-portable-anchor.json
+            soa-portable-result.json

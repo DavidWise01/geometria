@@ -156,6 +156,8 @@ jobs:
         run: node i13/archive-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - name: Qualify signed external checkpoint fixture
         run: node i13/external-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
+      - name: Qualify portable contextual evidence archive
+        run: node i13/portable-parity.mjs
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -179,6 +181,7 @@ jobs:
           cp soa-continuum-state.json soa-continuum-link.json site/
           cp soa-archive-receipt.json site/
           cp soa-i13-external.mjs soa-external-checkpoint.json soa-external-result.json site/
+          cp soa-i13-portable.mjs soa-portable-archive.json soa-portable-anchor.json soa-portable-result.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

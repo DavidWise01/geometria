@@ -1,0 +1,50 @@
+// SOA-I13-011: bounded decision-table mutation. .dlw
+// Eight presence classes: hold=4, flay=2, proceed=1.
+// Base-4 genome packs eight two-bit strategy outputs.
+def power(I n) {
+    if n == 0 { -> 1 }
+    -> 4 * power(n-1)
+}
+def digit(I genome, I index) {
+    -> (genome - genome % power(index)) / power(index) % 4
+}
+def mutate(I genome, I index) {
+    I old <- digit(genome,index)
+    I next <- (old+1)%4
+    -> genome + (next-old)*power(index)
+}
+def generated(I id) {
+    if id == 0 { -> 21932 }
+    -> mutate(21932,id-1)
+}
+def classify(I genome,I h,I f,I p) {
+    I index <- (h>0)*4+(f>0)*2+(p>0)
+    -> digit(genome,index)
+}
+def score(I genome) {
+    I a <- (classify(genome,0,0,0)==0)
+    a <- a + (classify(genome,0,0,7)==3)
+    a <- a + (classify(genome,0,7,0)==2)
+    a <- a + (classify(genome,0,7,7)==2)
+    a <- a + (classify(genome,7,0,0)==1)
+    a <- a + (classify(genome,7,0,7)==1)
+    a <- a + (classify(genome,7,7,0)==1)
+    a <- a + (classify(genome,7,7,7)==1)
+    -> a
+}
+def choose(I id,I best) {
+    if id >= 9 { -> best }
+    if score(generated(id)) > score(generated(best)) {
+        -> choose(id+1,id)
+    }
+    -> choose(id+1,best)
+}
+
+// Callable bounded score; original score law unchanged.
+def cosmos(I genome) {
+    if genome < 0 { -> -1 }
+    if genome >= 65536 { -> -1 }
+    if genome % 1 != 0 { -> -1 }
+    -> score(genome)
+}
+I COSMOS_OK <- (cosmos(21932)==8)*(cosmos(21933)==7)*(cosmos(-1)==-1)*(cosmos(65536)==-1)

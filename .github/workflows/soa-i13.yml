@@ -74,6 +74,14 @@ jobs:
           grep -x 'GENERATE_OK = 1' soa-generate.log
           i13-reference/target/debug/i13 build i13/anton_generate.i13 -o anton_generate.wasm
           node i13/generate-parity.mjs anton_generate.wasm
+      - name: Qualify exhaustive I13 genome cosmos
+        run: |
+          python i13/export-cosmos.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_cosmos.i13 | tee soa-cosmos.log
+          grep -x 'COSMOS_OK = 1' soa-cosmos.log
+          i13-reference/target/debug/i13 build i13/anton_cosmos.i13 -o anton_cosmos.wasm
+          node i13/cosmos-parity.mjs anton_cosmos.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -96,3 +104,6 @@ jobs:
             anton_generate.wasm
             soa-generate.log
             soa-generative-receipt.json
+            anton_cosmos.wasm
+            soa-cosmos.log
+            soa-cosmos-receipt.json

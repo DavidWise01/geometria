@@ -82,6 +82,10 @@ def embassy_gate(I a,I b,I c,I prior,I next,I used) {
     if b != 1 { -> -1 }
     if c != 1 { -> -1 }
     if used != 0 { -> -1 }
-    -> diode(-1,1,-1,prior,next,prior)
+    if prior < 0 { -> -1 }
+    if prior % 1 != 0 { -> -1 }
+    if prior >= 1024 { -> -1 }
+    if next != prior + 1 { -> -1 }
+    -> 1
 }
 I EMBASSY_GATE_OK <- (embassy_gate(1,1,1,0,1,0)==1)*(embassy_gate(1,0,1,0,1,0)==-1)*(embassy_gate(1,1,1,0,1,1)==-1)*(embassy_gate(1,1,1,1024,1025,0)==-1)

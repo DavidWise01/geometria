@@ -7,6 +7,7 @@ import {embassy,compiledGate,hash} from '../soa-string11m-native-embassy.mjs';
 import {embassy as original} from '../soa-string11m-embassy-registry.mjs';
 const path=resolve(process.argv[2]),bytes=await readFile(path),module=Buffer.from(await crypto.subtle.digest('SHA-256',bytes)).toString('hex'),gate=await compiledGate(bytes,module);
 let comparisons=0;for(const a of [-1,0,1])for(const b of [-1,0,1])for(const c of [-1,0,1])for(const used of [0,1])for(const prior of [0,1023,1024]){assert.equal(gate([a,b,c,prior,prior+1,used]),a===1&&b===1&&c===1&&used===0&&prior<1024?1:-1);comparisons++;}
+for(const args of [[1,1,1,-1,0,0],[1,1,1,0,0,0],[1,1,1,1023,1025,0],[1,1,1,0,1,-1]]){assert.equal(gate(args),-1);comparisons++;}
 const report=JSON.parse(await readFile('soa-embassy-witness-report.json')),record=report.records[0],p=record.proposal,keys=report.keys.map(k=>Uint8Array.from(Buffer.from(k,'hex'))),args=[keys,p.capsule,p.checkpoint,p.frontier];
 const root=await mkdtemp(join(tmpdir(),'soa039-')),children=new Set();
 function launch(dir,mode){const c=fork(new URL('./native-embassy-worker.mjs',import.meta.url),[join(root,'fixture.json'),dir,mode],{stdio:['ignore','inherit','inherit','ipc']});children.add(c);let ready,result;const boundary=new Promise(r=>ready=r);c.on('message',m=>{if(typeof m==='string')ready(m);else result=m;});const done=new Promise((r,j)=>{c.on('error',j);c.on('exit',(code,signal)=>{children.delete(c);r({code,signal,result});});});return {c,boundary,done};}

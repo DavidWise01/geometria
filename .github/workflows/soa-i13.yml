@@ -46,6 +46,12 @@ jobs:
           grep -x 'LEARN_OK = 1' soa-learn.log
           i13-reference/target/debug/i13 build i13/anton_learn.i13 -o anton_learn.wasm
           node i13/learn-parity.mjs anton_cortex.wasm anton_learn.wasm
+      - name: Qualify nine I13 adaptive strategies
+        run: |
+          i13-reference/target/debug/i13 run i13/anton_adapt.i13 | tee soa-adapt.log
+          grep -x 'ADAPT_OK = 1' soa-adapt.log
+          i13-reference/target/debug/i13 build i13/anton_adapt.i13 -o anton_adapt.wasm
+          node i13/adapt-parity.mjs anton_adapt.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -55,3 +61,5 @@ jobs:
             anton_cortex.wasm
             anton_learn.wasm
             soa-learn.log
+            anton_adapt.wasm
+            soa-adapt.log

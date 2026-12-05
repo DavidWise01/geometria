@@ -94,6 +94,8 @@ jobs:
           grep -x 'SOV_OK = 1' soa-sovereign.log
           i13-reference/target/debug/i13 build i13/anton_sovereign.i13 -o anton_sovereign.wasm
           node i13/sovereign-parity.mjs anton_evolve.wasm anton_sovereign.wasm
+      - name: Qualify persistent signed succession
+        run: node i13/eternal-parity.mjs anton_evolve.wasm anton_sovereign.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -106,6 +108,7 @@ jobs:
           cp anton_adapt.wasm site/
           cp anton_evolve.wasm soa-i13-evolve.mjs soa-evolution-receipt.json site/
           cp anton_sovereign.wasm soa-i13-sovereign.mjs soa-sovereign-receipt.json site/
+          cp soa-eternal-state.json soa-eternal-link.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

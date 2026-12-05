@@ -1,0 +1,22 @@
+import {readFile,writeFile,mkdtemp,mkdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {eternal} from '../soa-i13-eternal.mjs';
+const e=await readFile(process.argv[2]),g=await readFile(process.argv[3]),r=JSON.parse(await readFile('soa-sovereign-receipt.json','utf8'));
+const root=await mkdtemp(join(tmpdir(),'soa010-')),dir=join(root,'registry');
+try{await mkdir(dir);const a=await eternal(dir,e,g,r.proposal.en,7);
+assert.equal((await a.verify(0,a.genesis)).incumbent,7);
+const state=await a.consume(0,a.genesis,r);assert.equal(state.incumbent,8);
+const b=await eternal(dir,e,g,r.proposal.en,7);assert.deepEqual(await b.verify(1,state.anchor),state);
+await assert.rejects(()=>b.consume(1,state.anchor,r));
+await assert.rejects(()=>b.consume(0,a.genesis,r));
+await assert.rejects(()=>b.verify(1,a.genesis));
+const p=join(dir,'0001.json'),raw=await readFile(p);
+const bad=JSON.parse(raw);bad.record.proposal.candidate=7;await writeFile(p,JSON.stringify(bad));await assert.rejects(()=>b.verify(1,state.anchor));await writeFile(p,raw);
+await writeFile(join(dir,'unexpected'),'x');await assert.rejects(()=>b.verify(1,state.anchor));await rm(join(dir,'unexpected'));
+assert.deepEqual(await b.verify(1,state.anchor),state);
+await writeFile('soa-eternal-state.json',JSON.stringify(state,null,2),{flag:'wx'});
+await writeFile('soa-eternal-link.json',raw,{flag:'wx'});
+console.log('ETERNAL: one signed transition; restart PASS; five adversarial rejections; original frontier PASS');
+}finally{await rm(root,{recursive:true,force:true});}

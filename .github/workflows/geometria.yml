@@ -110,6 +110,14 @@ jobs:
           grep -x 'COSMOS_OK = 1' soa-cosmos.log
           i13-reference/target/debug/i13 build i13/anton_cosmos.i13 -o anton_cosmos.wasm
           node i13/cosmos-parity.mjs anton_cosmos.wasm
+      - name: Qualify contextual I13 universe
+        run: |
+          python i13/export-universe.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_universe.i13 | tee soa-universe.log
+          grep -x 'UNIVERSE_OK = 1' soa-universe.log
+          i13-reference/target/debug/i13 build i13/anton_universe.i13 -o anton_universe.wasm
+          node i13/universe-parity.mjs anton_universe.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -125,6 +133,7 @@ jobs:
           cp soa-eternal-state.json soa-eternal-link.json site/
           cp anton_generate.wasm soa-generative-receipt.json site/
           cp anton_cosmos.wasm soa-i13-cosmos.mjs soa-cosmos-receipt.json site/
+          cp anton_universe.wasm soa-i13-universe.mjs soa-universe-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

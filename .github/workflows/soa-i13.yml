@@ -82,6 +82,14 @@ jobs:
           grep -x 'COSMOS_OK = 1' soa-cosmos.log
           i13-reference/target/debug/i13 build i13/anton_cosmos.i13 -o anton_cosmos.wasm
           node i13/cosmos-parity.mjs anton_cosmos.wasm
+      - name: Qualify contextual I13 universe
+        run: |
+          python i13/export-universe.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_universe.i13 | tee soa-universe.log
+          grep -x 'UNIVERSE_OK = 1' soa-universe.log
+          i13-reference/target/debug/i13 build i13/anton_universe.i13 -o anton_universe.wasm
+          node i13/universe-parity.mjs anton_universe.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -107,3 +115,6 @@ jobs:
             anton_cosmos.wasm
             soa-cosmos.log
             soa-cosmos-receipt.json
+            anton_universe.wasm
+            soa-universe.log
+            soa-universe-receipt.json

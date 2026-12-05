@@ -228,6 +228,8 @@ jobs:
         run: node i13/diodic-receipt-parity.mjs string11m_embassy.wasm
       - name: Qualify restitution witness
         run: node i13/restitution-parity.mjs string11m_embassy.wasm
+      - name: Qualify Anton neon telemetry
+        run: node i13/anton-neon-parity.mjs
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters

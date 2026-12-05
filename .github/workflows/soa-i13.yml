@@ -185,6 +185,8 @@ jobs:
           python i13/witness-eternal-source.py
           python i13/witness-frozen-inventory.py
           node i13/witness-frozen-parity.mjs
+      - name: Qualify isolated sovereign witness capsule
+        run: python i13/sovereign-capsule.py
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -255,3 +257,6 @@ jobs:
             soa-witness-33-original.zip
             soa-frozen-witness-report.json
             soa-eternal-witness-report.json
+            soa-sovereign-witness.zip
+            soa-sovereign-witness-anchor.json
+            soa-sovereign-witness-report.json

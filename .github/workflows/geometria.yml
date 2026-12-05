@@ -80,6 +80,12 @@ jobs:
           grep -x 'ADAPT_OK = 1' soa-adapt.log
           i13-reference/target/debug/i13 build i13/anton_adapt.i13 -o anton_adapt.wasm
           node i13/adapt-parity.mjs anton_adapt.wasm
+      - name: Qualify held-out I13 evaluation and fitness receipt
+        run: |
+          i13-reference/target/debug/i13 run i13/anton_evolve.i13 | tee soa-evolve.log
+          grep -x 'EVOLVE_OK = 1' soa-evolve.log
+          i13-reference/target/debug/i13 build i13/anton_evolve.i13 -o anton_evolve.wasm
+          node i13/evolve-parity.mjs anton_evolve.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -90,6 +96,7 @@ jobs:
           cp soa-i13-cortex.mjs soa-i13-memory.mjs anton_cortex.wasm site/
           cp soa-i13-learn.mjs anton_learn.wasm site/
           cp anton_adapt.wasm site/
+          cp anton_evolve.wasm soa-i13-evolve.mjs soa-evolution-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

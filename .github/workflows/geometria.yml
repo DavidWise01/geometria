@@ -134,6 +134,14 @@ jobs:
           grep -x 'ENV_OK = 1' soa-environment.log
           i13-reference/target/debug/i13 build i13/anton_environment.i13 -o anton_environment.wasm
           node i13/environment-parity.mjs anton_environment.wasm
+      - name: Qualify adaptive sovereign held-out evaluation
+        run: |
+          python i13/export-adaptive.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_adaptive.i13 | tee soa-adaptive.log
+          grep -x 'ADAPTIVE_OK = 1' soa-adaptive.log
+          i13-reference/target/debug/i13 build i13/anton_adaptive.i13 -o anton_adaptive.wasm
+          node i13/adaptive-parity.mjs anton_adaptive.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -152,6 +160,7 @@ jobs:
           cp anton_universe.wasm soa-i13-universe.mjs soa-universe-receipt.json site/
           cp anton_temporal.wasm soa-i13-temporal.mjs soa-temporal-receipt.json site/
           cp anton_environment.wasm soa-i13-environment.mjs soa-environment-receipt.json site/
+          cp anton_adaptive.wasm soa-i13-adaptive.mjs soa-adaptive-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

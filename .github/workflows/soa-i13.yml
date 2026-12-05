@@ -106,6 +106,14 @@ jobs:
           grep -x 'ENV_OK = 1' soa-environment.log
           i13-reference/target/debug/i13 build i13/anton_environment.i13 -o anton_environment.wasm
           node i13/environment-parity.mjs anton_environment.wasm
+      - name: Qualify adaptive sovereign held-out evaluation
+        run: |
+          python i13/export-adaptive.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_adaptive.i13 | tee soa-adaptive.log
+          grep -x 'ADAPTIVE_OK = 1' soa-adaptive.log
+          i13-reference/target/debug/i13 build i13/anton_adaptive.i13 -o anton_adaptive.wasm
+          node i13/adaptive-parity.mjs anton_adaptive.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -140,3 +148,6 @@ jobs:
             anton_environment.wasm
             soa-environment.log
             soa-environment-receipt.json
+            anton_adaptive.wasm
+            soa-adaptive.log
+            soa-adaptive-receipt.json

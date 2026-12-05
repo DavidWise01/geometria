@@ -1,0 +1,20 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {adaptive,contexts,environments} from '../soa-i13-adaptive.mjs';
+const bytes=await readFile(process.argv[2]),run=await adaptive(bytes);
+const prev=JSON.parse(await readFile('soa-environment-receipt.json','utf8'));
+assert.equal(prev.winner,22);assert.equal(prev.incumbent,11);
+let best=0;for(let g=1;g<64;g++)best=run('adaptive',[best,g,...prev.scores[best],...prev.scores[g]]);
+assert.equal(best,22);
+const action=(g,[h,f,p,a,d])=>h?1:f||d>=((g>>4)&3)+1?2:d||!p||a>(g&3)||p<((g>>2)&3)+1?0:3;
+const envs=environments;
+const utility=(e,v,s)=>{const [h,f,p,a,d]=v;const [life,mag,threshold,observe,investigate]=envs[e];if(h)return s===1?8:-16;if(f)return s===2?8:-16;if(d)return s===3?-32:s===2?(d>=threshold?8:-investigate):d>=threshold?-observe:4;if(p>=mag&&a<=life)return s===3?12:s===0?-observe:-investigate;return s===0?4:s===3?-16:-investigate;};
+const scores=[],vector=[];
+for(const g of [11,best]){const row=[];for(let e=0;e<3;e++){let total=0;for(const v of contexts()){let z=run('heldout',[g,e,...v]);assert.equal(z,utility(e,v,action(g,v)));total+=z;vector.push(z+32);}row.push(total);}scores.push(row);}
+assert.deepEqual(scores,[[1892,1720,1816],[1732,1800,1912]]);
+assert.equal(vector.length,1536);
+const strict=Math.min(...scores[1])>Math.min(...scores[0]);
+const sha=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
+const receipt={domain:'SOA-I13-016',prior:prev.digest,module:await sha(bytes),candidate:best,incumbent:11,environments,scores,count:vector.length,vector:await sha(Uint8Array.from(vector)),strictImprovement:strict,decision:strict?'HOLD_PENDING_WITNESSES':'HOLD_NO_HELDOUT_IMPROVEMENT',authority:'NONE'};
+receipt.digest=await sha(new TextEncoder().encode(JSON.stringify(receipt)));await writeFile('soa-adaptive-receipt.json',JSON.stringify(receipt,null,2),{flag:'wx'});
+console.log('ADAPTIVE: 63 native comparisons; 1536 held-out utilities; '+receipt.decision);

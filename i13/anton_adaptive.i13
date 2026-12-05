@@ -1,0 +1,202 @@
+// SOA-I13-011: bounded decision-table mutation. .dlw
+// Eight presence classes: hold=4, flay=2, proceed=1.
+// Base-4 genome packs eight two-bit strategy outputs.
+def power(I n) {
+    if n == 0 { -> 1 }
+    -> 4 * power(n-1)
+}
+def digit(I genome, I index) {
+    -> (genome - genome % power(index)) / power(index) % 4
+}
+def mutate(I genome, I index) {
+    I old <- digit(genome,index)
+    I next <- (old+1)%4
+    -> genome + (next-old)*power(index)
+}
+def generated(I id) {
+    if id == 0 { -> 21932 }
+    -> mutate(21932,id-1)
+}
+def classify(I genome,I h,I f,I p) {
+    I index <- (h>0)*4+(f>0)*2+(p>0)
+    -> digit(genome,index)
+}
+def score(I genome) {
+    I a <- (classify(genome,0,0,0)==0)
+    a <- a + (classify(genome,0,0,7)==3)
+    a <- a + (classify(genome,0,7,0)==2)
+    a <- a + (classify(genome,0,7,7)==2)
+    a <- a + (classify(genome,7,0,0)==1)
+    a <- a + (classify(genome,7,0,7)==1)
+    a <- a + (classify(genome,7,7,0)==1)
+    a <- a + (classify(genome,7,7,7)==1)
+    -> a
+}
+def choose(I id,I best) {
+    if id >= 9 { -> best }
+    if score(generated(id)) > score(generated(best)) {
+        -> choose(id+1,id)
+    }
+    -> choose(id+1,best)
+}
+
+// Callable bounded score; original score law unchanged.
+def cosmos(I genome) {
+    if genome < 0 { -> -1 }
+    if genome >= 65536 { -> -1 }
+    if genome % 1 != 0 { -> -1 }
+    -> score(genome)
+}
+I COSMOS_OK <- (cosmos(21932)==8)*(cosmos(21933)==7)*(cosmos(-1)==-1)*(cosmos(65536)==-1)
+
+// SOA-I13-013: contextual extension, ancestral genome unchanged.
+// Strategies: 0 observe, 1 reconcile, 2 flay, 3 propose.
+def universe(I h,I f,I p,I age,I debt) {
+    if h < 0 { -> -1 }
+    if f < 0 { -> -1 }
+    if p < 0 { -> -1 }
+    if age < 0 { -> -1 }
+    if debt < 0 { -> -1 }
+    if h%1 != 0 { -> -1 }
+    if f%1 != 0 { -> -1 }
+    if p%1 != 0 { -> -1 }
+    if age%1 != 0 { -> -1 }
+    if debt%1 != 0 { -> -1 }
+    if h+f+p > 1024 { -> -1 }
+    if age > 1024 { -> -1 }
+    if debt > 1024 { -> -1 }
+    I ancestral <- classify(21932,h,f,p)
+    if ancestral == 1 { -> 1 }
+    if ancestral == 2 { -> 2 }
+    if debt > 0 { -> 2 }
+    if ancestral == 0 { -> 0 }
+    if age > 3 { -> 0 }
+    if p < 3 { -> 0 }
+    -> ancestral
+}
+I UNIVERSE_OK <- (universe(0,0,3,0,0)==3)*(universe(0,0,3,4,0)==0)*(universe(0,0,3,0,1)==2)*(universe(1,0,3,0,1)==1)*(universe(0,0,1,0,0)==0)
+
+// SOA-I13-014: six-bit contextual genome, frozen ancestral policy.
+// age ceiling 0..3, minimum positives 1..4, investigation debt 1..4.
+// Nonzero debt ALWAYS blocks proposal, irrespective of investigation threshold.
+def temporal_genome(I g,I h,I f,I p,I age,I debt) {
+    if g < 0 { -> -1 }
+    if g >= 64 { -> -1 }
+    if g%1 != 0 { -> -1 }
+    I baseline <- universe(h,f,p,age,debt)
+    if baseline == -1 { -> -1 }
+    I ancestral <- classify(21932,h,f,p)
+    if ancestral == 1 { -> 1 }
+    if ancestral == 2 { -> 2 }
+    if debt >= digit(g,2)+1 { -> 2 }
+    if debt > 0 { -> 0 }
+    if ancestral == 0 { -> 0 }
+    if age > digit(g,0) { -> 0 }
+    if p < digit(g,1)+1 { -> 0 }
+    -> 3
+}
+I TEMPORAL_OK <- (temporal_genome(11,0,0,3,3,0)==3)*(temporal_genome(11,0,0,2,3,0)==0)*(temporal_genome(11,0,0,3,4,0)==0)*(temporal_genome(11,0,0,3,0,1)==2)*(temporal_genome(63,0,0,4,0,1)==0)
+
+ // SOA-I13-015: environmental utility independent of baseline labels.
+def environmental(I g,I e,I h,I f,I p,I age,I debt) {
+    if e < 0 { -> -999 }
+    if e >= 3 { -> -999 }
+    if e%1 != 0 { -> -999 }
+    I s <- temporal_genome(g,h,f,p,age,debt)
+    if s < 0 { -> -999 }
+    I life <- 3
+    I mag <- 1
+    I threshold <- 1
+    I observe <- 2
+    I investigate <- 1
+    if e == 1 {
+        life <- 1
+        mag <- 3
+        threshold <- 1
+        observe <- 1
+        investigate <- 3
+    }
+    if e == 2 {
+        life <- 2
+        mag <- 2
+        threshold <- 3
+        observe <- 3
+        investigate <- 2
+    }
+    if h > 0 { if s == 1 { -> 8 } -> -16 }
+    if f > 0 { if s == 2 { -> 8 } -> -16 }
+    if debt > 0 {
+        if s == 3 { -> -32 }
+        if s == 2 { if debt >= threshold { -> 8 } -> 0-investigate }
+        if debt >= threshold { -> 0-observe }
+        -> 4
+    }
+    if p >= mag { if age <= life {
+        if s == 3 { -> 12 }
+        if s == 0 { -> 0-observe }
+        -> 0-investigate
+    } }
+    if s == 0 { -> 4 }
+    if s == 3 { -> -16 }
+    -> 0-investigate
+}
+I ENV_OK <- (environmental(11,0,0,0,3,0,0)==12)*(environmental(11,1,0,0,3,3,0)==-16)*(environmental(11,2,0,0,3,0,1)==-2)
+
+ // SOA-I13-016: held-out environment and native maximin comparison.
+def minimum(I a,I b,I c) {
+    I m <- a
+    if b < m { m <- b }
+    if c < m { m <- c }
+    -> m
+}
+def adaptive(I incumbent,I candidate,I a,I b,I c,I x,I y,I z) {
+    if candidate == incumbent { -> incumbent }
+    I old <- minimum(a,b,c)
+    I next <- minimum(x,y,z)
+    if next > old { -> candidate }
+    if next == old { if candidate < incumbent { -> candidate } }
+    -> incumbent
+}
+def heldout(I g,I e,I h,I f,I p,I age,I debt) {
+    if e < 0 { -> -999 }
+    if e >= 3 { -> -999 }
+    if e%1 != 0 { -> -999 }
+    I s <- temporal_genome(g,h,f,p,age,debt)
+    if s < 0 { -> -999 }
+    I life <- 0
+    I mag <- 4
+    I threshold <- 1
+    I observe <- 2
+    I investigate <- 4
+    if e == 1 {
+        life <- 3
+        mag <- 1
+        threshold <- 4
+        observe <- 4
+        investigate <- 1
+    }
+    if e == 2 {
+        life <- 2
+        mag <- 3
+        threshold <- 2
+        observe <- 2
+        investigate <- 2
+    }
+    if h > 0 { if s == 1 { -> 8 } -> -16 }
+    if f > 0 { if s == 2 { -> 8 } -> -16 }
+    if debt > 0 {
+        if s == 3 { -> -32 }
+        if s == 2 { if debt >= threshold { -> 8 } -> 0-investigate }
+        if debt >= threshold { -> 0-observe }
+        -> 4
+    }
+    if p >= mag { if age <= life {
+        if s == 3 { -> 12 }
+        if s == 0 { -> 0-observe }
+        -> 0-investigate
+    } }
+    if s == 0 { -> 4 }
+    if s == 3 { -> -16 }
+    -> 0-investigate
+}
+I ADAPTIVE_OK <- (adaptive(11,22,3916,3852,3387,3680,3607,3622)==22)*(adaptive(22,11,1,1,1,1,1,1)==11)*(heldout(11,0,0,0,3,3,0)==-16)

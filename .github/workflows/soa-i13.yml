@@ -195,6 +195,8 @@ jobs:
           cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
           i13-reference/target/debug/i13 build i13/string11m_embassy.i13 -o string11m_embassy.wasm
           node i13/native-embassy-parity.mjs string11m_embassy.wasm
+      - name: Qualify hegemonic execution receipt
+        run: node i13/hegemonic-parity.mjs string11m_embassy.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -271,3 +273,5 @@ jobs:
             soa-embassy-witness-report.json
             soa-native-embassy-report.json
             string11m_embassy.wasm
+            soa-hegemonic-receipt.json
+            soa-hegemonic-report.json

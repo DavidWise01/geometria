@@ -1,0 +1,24 @@
+[
+  {
+    "phase": 32,
+    "size": 150282,
+    "sha256": "b1c285d2062549fdf7f200fde0b922b235f73fcbba862f353e9ce3db15287f61",
+    "artifact": 15950493708,
+    "run": 47563559733,
+    "commit": "858d0c0682d9993c136829a743e5c1739f4df910",
+    "retentionCommit": "374bad0bd481af48a5db4fd8781c5ce59fdf35e6",
+    "gitBlob": "1a3e1444447ffddb208574547b956a1fcc4b5bb1",
+    "path": "archives/soa-i13-032/original.zip"
+  },
+  {
+    "phase": 33,
+    "size": 151421,
+    "sha256": "e8446c9ffb51adfb3fe1967770c0263b18e02c6133a1b1e04dcc167eedee2068",
+    "artifact": 15950208573,
+    "run": 47563997452,
+    "commit": "67b393b0bfd3278ed03b4784d372908c2a157796",
+    "retentionCommit": "374bad0bd481af48a5db4fd8781c5ce59fdf35e6",
+    "gitBlob": "e132066e1bed3ff91bfb4c6012e47df7af1fbbdd",
+    "path": "archives/soa-i13-033/original.zip"
+  }
+]

@@ -12,22 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Acquire exact original artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify retained original Git objects
         run: |
-          gh api /repos/DavidWise01/geometria/actions/artifacts/15950493708/zip > soa-witness-32-original.zip
-          gh api /repos/DavidWise01/geometria/actions/artifacts/15950208573/zip > soa-witness-33-original.zip
+          python i13/witness-eternal-source.py
           python i13/witness-frozen-inventory.py
           python i13/witness-immortal-retain.py
       - name: Retain without replacement and verify remote Git readback
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add archives/soa-i13-032/original.zip archives/soa-i13-033/original.zip
-          if ! git diff --cached --quiet; then
-            git commit -m 'SOA-I13-035: retain both original temporal witness ZIPs'
-            git push origin HEAD:refs/heads/main
-          fi
+          git diff --exit-code -- archives/soa-i13-032/original.zip archives/soa-i13-033/original.zip
           git fetch origin main
           python i13/witness-immortal-retain.py --remote

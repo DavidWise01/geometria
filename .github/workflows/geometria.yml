@@ -158,6 +158,13 @@ jobs:
         run: node i13/external-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - name: Qualify portable contextual evidence archive
         run: node i13/portable-parity.mjs
+      - name: Acquire and qualify original SOA-021 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/DavidWise01/geometria/actions/artifacts/15943233687/zip > soa-frozen-original.zip
+          python i13/frozen-inventory.py
+          node i13/frozen-parity.mjs
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -182,6 +189,9 @@ jobs:
           cp soa-archive-receipt.json site/
           cp soa-i13-external.mjs soa-external-checkpoint.json soa-external-result.json site/
           cp soa-i13-portable.mjs soa-portable-archive.json soa-portable-anchor.json soa-portable-result.json site/
+          cp soa-frozen-original.zip soa-frozen-report.json site/
+          cp soa-frozen-members/soa-portable-archive.json site/soa-frozen-archive.json
+          cp soa-frozen-members/soa-portable-anchor.json site/soa-frozen-anchor.json
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

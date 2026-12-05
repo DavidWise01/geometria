@@ -86,6 +86,14 @@ jobs:
           grep -x 'EVOLVE_OK = 1' soa-evolve.log
           i13-reference/target/debug/i13 build i13/anton_evolve.i13 -o anton_evolve.wasm
           node i13/evolve-parity.mjs anton_evolve.wasm
+      - name: Qualify three-witness I13 strategy succession
+        run: |
+          python i13/export-sovereign.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_sovereign.i13 | tee soa-sovereign.log
+          grep -x 'SOV_OK = 1' soa-sovereign.log
+          i13-reference/target/debug/i13 build i13/anton_sovereign.i13 -o anton_sovereign.wasm
+          node i13/sovereign-parity.mjs anton_evolve.wasm anton_sovereign.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -97,6 +105,7 @@ jobs:
           cp soa-i13-learn.mjs anton_learn.wasm site/
           cp anton_adapt.wasm site/
           cp anton_evolve.wasm soa-i13-evolve.mjs soa-evolution-receipt.json site/
+          cp anton_sovereign.wasm soa-i13-sovereign.mjs soa-sovereign-receipt.json site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

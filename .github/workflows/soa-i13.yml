@@ -58,6 +58,14 @@ jobs:
           grep -x 'EVOLVE_OK = 1' soa-evolve.log
           i13-reference/target/debug/i13 build i13/anton_evolve.i13 -o anton_evolve.wasm
           node i13/evolve-parity.mjs anton_evolve.wasm
+      - name: Qualify three-witness I13 strategy succession
+        run: |
+          python i13/export-sovereign.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_sovereign.i13 | tee soa-sovereign.log
+          grep -x 'SOV_OK = 1' soa-sovereign.log
+          i13-reference/target/debug/i13 build i13/anton_sovereign.i13 -o anton_sovereign.wasm
+          node i13/sovereign-parity.mjs anton_evolve.wasm anton_sovereign.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -72,3 +80,6 @@ jobs:
             anton_evolve.wasm
             soa-evolve.log
             soa-evolution-receipt.json
+            anton_sovereign.wasm
+            soa-sovereign.log
+            soa-sovereign-receipt.json

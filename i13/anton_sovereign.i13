@@ -1,0 +1,18 @@
+// SOA-I13-009: strict improvement and three-witness gate. .dlw
+def succession(I incumbent, I candidate, I oldscore, I newscore,
+               I identity, I fitness, I ancestry) {
+    if incumbent < 0 { -> -1 }
+    if incumbent >= 9 { -> -1 }
+    if candidate < 0 { -> -1 }
+    if candidate >= 9 { -> -1 }
+    if incumbent == candidate { -> -1 }
+    if newscore <= oldscore { -> -1 }
+    if identity == -1 { -> -1 }
+    if fitness == -1 { -> -1 }
+    if ancestry == -1 { -> -1 }
+    if identity != 1 { -> 0 }
+    if fitness != 1 { -> 0 }
+    if ancestry != 1 { -> 0 }
+    -> 1
+}
+I SOV_OK <- (succession(7,8,993,1192,1,1,1)==1) * (succession(8,7,1192,993,1,1,1)==-1) * (succession(7,8,993,1192,1,0,1)==0) * (succession(7,8,993,1192,1,-1,1)==-1)

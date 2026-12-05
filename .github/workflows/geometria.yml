@@ -165,6 +165,8 @@ jobs:
           gh api /repos/DavidWise01/geometria/actions/artifacts/15943233687/zip > soa-frozen-original.zip
           python i13/frozen-inventory.py
           node i13/frozen-parity.mjs
+      - name: Qualify published frozen copy
+        run: python i13/immortal-parity.py
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -189,7 +191,7 @@ jobs:
           cp soa-archive-receipt.json site/
           cp soa-i13-external.mjs soa-external-checkpoint.json soa-external-result.json site/
           cp soa-i13-portable.mjs soa-portable-archive.json soa-portable-anchor.json soa-portable-result.json site/
-          cp soa-frozen-original.zip soa-frozen-report.json site/
+          cp soa-frozen-original.zip soa-frozen-report.json soa-immortal.zip site/
           cp soa-frozen-members/soa-portable-archive.json site/soa-frozen-archive.json
           cp soa-frozen-members/soa-portable-anchor.json site/soa-frozen-anchor.json
           python - <<'PY'

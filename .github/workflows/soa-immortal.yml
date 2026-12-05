@@ -1,0 +1,41 @@
+name: Retain pinned contextual archive
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/soa-immortal.yml'
+permissions:
+  contents: write
+jobs:
+  retain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire verified published copy
+        run: |
+          mkdir -p archives/soa-i13-021
+          python - <<'PY'
+          import hashlib,json,pathlib,urllib.request
+          p=json.loads(pathlib.Path('i13/frozen-source.json').read_text())
+          with urllib.request.urlopen('https://davidwise01.github.io/geometria/soa-frozen-original.zip',timeout=30) as r:
+              b=r.read(p['size']+1)
+          assert len(b)==p['size'] and hashlib.sha256(b).hexdigest()==p['sha256']
+          dest=pathlib.Path('archives/soa-i13-021/original.zip')
+          if dest.exists():
+              assert dest.read_bytes()==b
+          else:
+              with dest.open('xb') as f: f.write(b)
+          PY
+      - name: Retain without replacement
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add archives/soa-i13-021/original.zip
+          if ! git diff --cached --quiet; then
+            git commit -m 'SOA-I13-023: retain exact original ZIP'
+            git push origin HEAD:refs/heads/main
+          fi
+          git fetch origin main
+          git show origin/main:archives/soa-i13-021/original.zip > retained-readback.zip
+          cmp retained-readback.zip archives/soa-i13-021/original.zip
+          echo '00555d60c4b618b6fbccc4341d1c42c90bcbb3858ecd4e43179d44e011f9ec91  retained-readback.zip' | sha256sum -c -

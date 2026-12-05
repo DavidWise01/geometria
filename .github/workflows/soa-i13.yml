@@ -114,6 +114,14 @@ jobs:
           grep -x 'ADAPTIVE_OK = 1' soa-adaptive.log
           i13-reference/target/debug/i13 build i13/anton_adaptive.i13 -o anton_adaptive.wasm
           node i13/adaptive-parity.mjs anton_adaptive.wasm
+      - name: Qualify contextual embassy
+        run: |
+          python i13/export-embassy.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_embassy.i13 | tee soa-embassy.log
+          grep -x 'EMBASSY_OK = 1' soa-embassy.log
+          i13-reference/target/debug/i13 build i13/anton_embassy.i13 -o anton_embassy.wasm
+          node i13/embassy-parity.mjs anton_environment.wasm anton_adaptive.wasm anton_embassy.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -151,3 +159,6 @@ jobs:
             anton_adaptive.wasm
             soa-adaptive.log
             soa-adaptive-receipt.json
+            anton_embassy.wasm
+            soa-embassy.log
+            soa-embassy-receipt.json

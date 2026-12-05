@@ -1,0 +1,19 @@
+// SOA-I13-017: contextual succession, recommendation only.
+def embassy(I ancestor,I incumbent,I candidate,I oldtrain,I newtrain,I oldheld,I newheld,I w1,I w2,I w3) {
+    if ancestor != 21932 { -> -1 }
+    if incumbent < 0 { -> -1 }
+    if incumbent >= 64 { -> -1 }
+    if candidate < 0 { -> -1 }
+    if candidate >= 64 { -> -1 }
+    if candidate == incumbent { -> -1 }
+    if newtrain <= oldtrain { -> -1 }
+    if newheld <= oldheld { -> -1 }
+    if w1 == -1 { -> -1 }
+    if w2 == -1 { -> -1 }
+    if w3 == -1 { -> -1 }
+    if w1 != 1 { -> 0 }
+    if w2 != 1 { -> 0 }
+    if w3 != 1 { -> 0 }
+    -> 1
+}
+I EMBASSY_OK <- (embassy(21932,11,22,3387,3607,1720,1732,1,1,1)==1)*(embassy(21932,11,22,3387,3607,1720,1720,1,1,1)==-1)*(embassy(21932,11,22,3387,3607,1720,1732,1,0,1)==0)

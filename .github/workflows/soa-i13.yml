@@ -37,6 +37,7 @@ jobs:
           cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
           i13-reference/target/debug/i13 build i13/anton_core.i13 -o anton_cortex.wasm
           node i13/cortex-parity.mjs anton_cortex.wasm
+          node i13/memory-parity.mjs anton_cortex.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13

@@ -176,6 +176,8 @@ jobs:
         run: node i13/persistent-parity.mjs string11m_relation.wasm
       - name: Qualify diodic archive competition and interruption
         run: node i13/diodic-parity.mjs string11m_relation.wasm
+      - name: Qualify sixfold interruption
+        run: node i13/sixfold-parity.mjs string11m_relation.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: soa-i13
@@ -239,3 +241,4 @@ jobs:
             soa-akasha-report.json
             soa-persistent-report.json
             soa-diodic-report.json
+            soa-sixfold-report.json

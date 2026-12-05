@@ -1,0 +1,19 @@
+// SOA-I13-006 / bounded historical strategy law / .dlw
+// 0 OBSERVE; 1 RECONCILE; 2 FLAY; 3 PROPOSE (not authorization).
+I LIMIT <- 1024
+def learn(I hold, I flay, I proceed) {
+    if hold < 0 { -> 0 }
+    if flay < 0 { -> 0 }
+    if proceed < 0 { -> 0 }
+    if hold % 1 != 0 { -> 0 }
+    if flay % 1 != 0 { -> 0 }
+    if proceed % 1 != 0 { -> 0 }
+    I total <- hold + flay + proceed
+    if total > LIMIT { -> 0 }
+    if total == 0 { -> 0 }
+    if hold > 0 { -> 1 }
+    if flay > 0 { -> 2 }
+    if proceed == total { -> 3 }
+    -> 0
+}
+I LEARN_OK <- (learn(0,0,0) == 0) * (learn(1,2,3) == 1) * (learn(0,2,3) == 2) * (learn(0,0,3) == 3)

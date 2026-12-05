@@ -66,6 +66,14 @@ jobs:
           i13-reference/target/debug/i13 build i13/anton_core.i13 -o anton_cortex.wasm
           node i13/cortex-parity.mjs anton_cortex.wasm
           node i13/memory-parity.mjs anton_cortex.wasm
+      - name: Qualify I13 historical strategy selection
+        run: |
+          python i13/export-learn.py i13-reference
+          cargo build --manifest-path i13-reference/Cargo.toml --locked --bin i13
+          i13-reference/target/debug/i13 run i13/anton_learn.i13 | tee soa-learn.log
+          grep -x 'LEARN_OK = 1' soa-learn.log
+          i13-reference/target/debug/i13 build i13/anton_learn.i13 -o anton_learn.wasm
+          node i13/learn-parity.mjs anton_cortex.wasm anton_learn.wasm
       - name: Assemble Pages
         run: |
           mkdir -p site/chapters
@@ -74,6 +82,7 @@ jobs:
           cp soa-i13-runtime.mjs sun_of_anton.wasm site/
           cp soa-i13-invoke.mjs i13/anton_core.i13 site/
           cp soa-i13-cortex.mjs soa-i13-memory.mjs anton_cortex.wasm site/
+          cp soa-i13-learn.mjs anton_learn.wasm site/
           python - <<'PY'
           import html,pathlib
           for p in pathlib.Path('chapters').glob('*.md'):

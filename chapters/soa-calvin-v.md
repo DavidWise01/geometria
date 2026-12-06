@@ -1,0 +1,3 @@
+# CALVIN-V — Organic inheritance
+
+IV hosted qualification passed. Persist sealed IV prefixes in localStorage only in Anton agent HTML; restore verified counts, last coordinates, mask and digest before enabling controls. Compare current raw storage to prior readback before each write; not atomic cross-tab CAS. Export refuses after sealing/storage failure. Pending asynchronous events may be lost on abrupt reload; only sealed stored prefix is inherited. Omitted counter and HOLD status not persisted; agent codec session starts anew, not full agent restoration. Caller-supplied expected head optional; normal HTML uses co-located head, not independent rollback protection. Full-prefix writes bounded by 3072 records, storage quota may fail. No historical repair. New CI pending.

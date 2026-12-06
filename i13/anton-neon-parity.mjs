@@ -17,3 +17,12 @@ for(const kind of ['label','phase','prior','truncate']){const bad=JSON.parse(JSO
 await assert.rejects(()=>n.verifyPulse(pack,'00'.repeat(32)));
 for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2'));assert(raw.includes('AntonNeon.paint'));}
 console.log('NEON: event counters, hold state and actual agent hook syntax qualified');
+
+const source=await readFile('anton-neon.js','utf8');function fresh(){const c={crypto:webcrypto,TextEncoder,window:{},matchMedia:()=>({matches:false})};vm.createContext(c);vm.runInContext(source,c);return c.window.AntonNeon;}
+const mem=new Map(),store={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+const first=fresh();await first.inherit(store,'pulse');first.event(0,'A');first.event(1,'B');first.event(2,'C');const initial=await first.exportPulse(),raw=mem.get('pulse');assert.equal(first.state().persisted,3);
+const second=fresh();await second.inherit(store,'pulse',initial.head);assert.equal(second.state().counts.join(','),'1,1,1');assert.equal(second.state().recursiveCell,first.state().recursiveCell);assert.equal((await second.exportPulse()).head,initial.head);second.event(0,'D');const next=await second.exportPulse();assert.equal(next.count,4);assert.equal(next.records[3].prior,initial.head);assert.equal(JSON.stringify(next.records.slice(0,3)),JSON.stringify(initial.records));
+await assert.rejects(()=>fresh().inherit(store,'pulse',initial.head));first.event(0,'STALE');await assert.rejects(()=>first.exportPulse());assert.equal(mem.get('pulse'),JSON.stringify(next)); 
+const bad=JSON.parse(mem.get('pulse'));bad.records[0].observation.label='bad';mem.set('bad',JSON.stringify(bad));await assert.rejects(()=>fresh().inherit(store,'bad'));await assert.rejects(()=>fresh().inherit(store,'missing',initial.head));
+const broken=fresh();await broken.inherit({getItem:()=>null,setItem:()=>{throw Error('quota')}},'pulse');broken.event(0,'QUOTA');await assert.rejects(()=>broken.exportPulse());assert.equal(broken.state().persisted,0);
+console.log('INHERITANCE: reload, exact prefix, stale writer, wrong anchor, corruption, absence and quota checks');

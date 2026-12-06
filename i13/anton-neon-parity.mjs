@@ -33,5 +33,5 @@ for(let i=0;i<=3072;i++){const q=h.assess(inventory(i));assert.equal(q.admit,i<=
 for(const change of [{hold:true},{sealError:'quota'},{persisted:0},{persistence:'SESSION'},{counts:[0,0,0]}])assert.equal(h.assess({...inventory(3),...change}).admit,false);
 let s=inventory(0),events=0;const fake={state:()=>s,event(i){events++;s={...s,observations:events,sealed:events,persisted:events,counts:[events,0,0]};},exportPulse:async()=>({})};
 const reg=h.create(fake);await reg.begin();await reg.boundary(0,'A',[0,0]);reg.pause();await assert.rejects(()=>reg.boundary(1,'B',[0,0]));assert.equal(events,1);reg.finish();await reg.begin();await reg.boundary(0,'C',[0,0]);reg.finish();assert.equal(events,2);
-const bad=h.create({...fake,exportPulse:async()=>{throw Error('quota')}});await bad.begin();await assert.rejects(()=>bad.boundary(0,'D',[0,0]));bad.finish();
+const quotaRegulator=h.create({...fake,exportPulse:async()=>{throw Error('quota')}});await quotaRegulator.begin();await assert.rejects(()=>quotaRegulator.boundary(0,'D',[0,0]));quotaRegulator.finish();
 console.log('HOMEOSTASIS: 3073 capacity cases, five invalid inventories, cooperative interruption and retention failure');

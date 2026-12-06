@@ -1,0 +1,3 @@
+# CALVIN-III — Organic circulation
+
+CALVIN-II hosted and dedicated Pages PASS. Append-only session telemetry retains up to 3072 actual event endpoints (three per 1024 agent cycles), with omission counter at capacity. Unique observed cells derive only from retained events. Deterministic X/Y/Z unit-step interpolation between endpoints and inversion complement are visualization paths, not executed intermediate agent events. Exhaustive 729 inverse routes tested by new CI; endpoint isolation, export copy and capacity tests included. No changes to admission logic, no persistence across reload, no cryptographic ledger claim. New hosted qualification pending. .dlw

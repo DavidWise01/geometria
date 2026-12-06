@@ -15,7 +15,7 @@ for(let n0=1;n0<=240;n0++)for(let i=0;i<3;i++){const p=n.pulse(i,n0);assert.equa
 const pack=await n.exportPulse();assert.equal(pack.count,3072);assert.equal((await n.verifyPulse(pack,pack.head)).count,3072);
 for(const kind of ['label','phase','prior','truncate']){const bad=JSON.parse(JSON.stringify(pack));if(kind==='label')bad.records[0].observation.label='tampered';if(kind==='phase')bad.records[0].observation.pulse.degree=360;if(kind==='prior')bad.records[1].prior='00'.repeat(32);if(kind==='truncate'){bad.records.pop();bad.count--;}await assert.rejects(()=>n.verifyPulse(bad,pack.head));}
 await assert.rejects(()=>n.verifyPulse(pack,'00'.repeat(32)));
-for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2')||raw.includes('regulator.boundary(2'));assert(raw.includes('AntonNeon.paint'));}
+for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2')||raw.includes('regulator.boundary(2')||raw.includes('elements.cycle('));assert(raw.includes('AntonNeon.paint'));}
 console.log('NEON: event counters, hold state and actual agent hook syntax qualified');
 
 const source=await readFile('anton-neon.js','utf8');function fresh(){const c={crypto:webcrypto,TextEncoder,window:{},matchMedia:()=>({matches:false})};vm.createContext(c);vm.runInContext(source,c);return c.window.AntonNeon;}
@@ -35,3 +35,12 @@ let s=inventory(0),events=0;const fake={state:()=>s,event(i){events++;s={...s,ob
 const reg=h.create(fake);await reg.begin();await reg.boundary(0,'A',[0,0]);reg.pause();await assert.rejects(()=>reg.boundary(1,'B',[0,0]));assert.equal(events,1);reg.finish();await reg.begin();await reg.boundary(0,'C',[0,0]);reg.finish();assert.equal(events,2);
 const quotaRegulator=h.create({...fake,exportPulse:async()=>{throw Error('quota')}});await quotaRegulator.begin();await assert.rejects(()=>quotaRegulator.boundary(0,'D',[0,0]));quotaRegulator.finish();
 console.log('HOMEOSTASIS: 3073 capacity cases, five invalid inventories, cooperative interruption and retention failure');
+
+const ectx={window:{},crypto:webcrypto,TextEncoder};vm.createContext(ectx);vm.runInContext(await readFile('anton-elements.js','utf8'),ectx);const elem=ectx.window.AntonElements;
+const eEvents=[],ereg={async begin(){eEvents.push('begin')},async boundary(i){eEvents.push(i)},finish(){eEvents.push('finish')},pause(){}};
+const triad=elem.create(ereg);let ePrior='00'.repeat(32);
+for(let epoch=0;epoch<9;epoch++){const input=elem.hydrogen(epoch),evaluation=elem.oxygen(input);assert.equal(evaluation.results.length,4);assert.equal(evaluation.results[3].valid,false);assert.equal(evaluation.winner.valid,true);assert.equal(evaluation.winner.bits,Math.min(...evaluation.results.filter(v=>v.valid).map(v=>v.bits)));const result=await triad.cycle(epoch,epoch+1,ePrior);assert.equal(result.receipt.prior,ePrior);assert.equal(result.receipt.digest,(await elem.nitrogen(evaluation,epoch+1,ePrior)).digest);ePrior=result.receipt.digest;assert.equal(triad.state().phase,3);}
+assert.equal(eEvents.join(','),Array.from({length:9},()=>['begin',0,1,2,'finish'].join(',')).join(','));
+for(let stopAt=0;stopAt<3;stopAt++){const calls=[];const t=elem.create({async begin(){},async boundary(i){calls.push(i);if(i===stopAt)throw Error('fixture interruption')},finish(){calls.push('finish')},pause(){}});await assert.rejects(()=>t.cycle(0,1,'00'.repeat(32)));assert.equal(calls.join(','),[...Array.from({length:stopAt+1},(_,i)=>i),'finish'].join(','));}
+assert.throws(()=>elem.hydrogen(-1));await assert.rejects(()=>elem.nitrogen(elem.oxygen(elem.hydrogen(0)),1,'bad'));
+console.log('DIFFERENTIATION: nine complete triads, 36 candidate evaluations per direct pass, three interrupted boundaries and two malformed inputs');

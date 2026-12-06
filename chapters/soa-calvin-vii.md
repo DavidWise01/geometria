@@ -1,0 +1,3 @@
+# CALVIN-VII — Organic differentiation
+
+VI-R hosted and dedicated Pages PASS. Extract existing synthetic population, encoding and decoding functions unchanged into specialized H acquisition, O lossless evaluation and N SHA256 receipt preparation components. Shared homeostasis regulator serializes the triad and retains each observation before proceeding. Neon component indicators reflect coordinator phase. Nine complete fixture triads, three boundary interruptions, two malformed-input tests added. No independent processes, LLM agents, physical chemical processes or new authority. Existing local storage and non-atomic cross-domain persistence limitations remain. Hosted qualification pending.

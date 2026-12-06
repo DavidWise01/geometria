@@ -1,0 +1,3 @@
+# CALVIN-II — Recursive somatic cortex
+
+Previous 27-cell qualification passed. Three balanced ternary digit pairs encode axes −4..4 using 3a+b. Exact 729-cell enumeration, inverse i↦728−i, neutral index 364. Shared neon renderer displays projected recursive lattice. Actual Anton codec agent maps acquisition/validation/retention to X=−3/0/+3, synthetic workload class to Y=−1/0/+1, validated codec index to Z=−1/0/+1 (zero placeholder before validation). Other chambers default context to zero. Full lattice is symbolic address space, not claim all cells visited. Binary event mask and HOLD unchanged. No decision-policy changes. Hosted qualification pending.

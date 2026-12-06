@@ -15,7 +15,7 @@ for(let n0=1;n0<=240;n0++)for(let i=0;i<3;i++){const p=n.pulse(i,n0);assert.equa
 const pack=await n.exportPulse();assert.equal(pack.count,3072);assert.equal((await n.verifyPulse(pack,pack.head)).count,3072);
 for(const kind of ['label','phase','prior','truncate']){const bad=JSON.parse(JSON.stringify(pack));if(kind==='label')bad.records[0].observation.label='tampered';if(kind==='phase')bad.records[0].observation.pulse.degree=360;if(kind==='prior')bad.records[1].prior='00'.repeat(32);if(kind==='truncate'){bad.records.pop();bad.count--;}await assert.rejects(()=>n.verifyPulse(bad,pack.head));}
 await assert.rejects(()=>n.verifyPulse(pack,'00'.repeat(32)));
-for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2'));assert(raw.includes('AntonNeon.paint'));}
+for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2')||raw.includes('regulator.boundary(2'));assert(raw.includes('AntonNeon.paint'));}
 console.log('NEON: event counters, hold state and actual agent hook syntax qualified');
 
 const source=await readFile('anton-neon.js','utf8');function fresh(){const c={crypto:webcrypto,TextEncoder,window:{},matchMedia:()=>({matches:false})};vm.createContext(c);vm.runInContext(source,c);return c.window.AntonNeon;}
@@ -26,3 +26,12 @@ await assert.rejects(()=>fresh().inherit(store,'pulse',initial.head));first.even
 const bad=JSON.parse(mem.get('pulse'));bad.records[0].observation.label='bad';mem.set('bad',JSON.stringify(bad));await assert.rejects(()=>fresh().inherit(store,'bad'));await assert.rejects(()=>fresh().inherit(store,'missing',initial.head));
 const broken=fresh();await broken.inherit({getItem:()=>null,setItem:()=>{throw Error('quota')}},'pulse');broken.event(0,'QUOTA');await assert.rejects(()=>broken.exportPulse());assert.equal(broken.state().persisted,0);
 console.log('INHERITANCE: reload, exact prefix, stale writer, wrong anchor, corruption, absence and quota checks');
+
+const hctx={window:{}};vm.createContext(hctx);vm.runInContext(await readFile('anton-homeostasis.js','utf8'),hctx);const h=hctx.window.AntonHomeostasis;
+const inventory=n=>({observations:n,persisted:n,sealed:n,counts:[n,0,0],persistence:'LOCAL',hold:false,sealError:null});
+for(let i=0;i<=3072;i++){const q=h.assess(inventory(i));assert.equal(q.admit,i<=3069);assert.equal(q.remaining,3072-i);}
+for(const change of [{hold:true},{sealError:'quota'},{persisted:0},{persistence:'SESSION'},{counts:[0,0,0]}])assert.equal(h.assess({...inventory(3),...change}).admit,false);
+let s=inventory(0),events=0;const fake={state:()=>s,event(i){events++;s={...s,observations:events,sealed:events,persisted:events,counts:[events,0,0]};},exportPulse:async()=>({})};
+const reg=h.create(fake);await reg.begin();await reg.boundary(0,'A',[0,0]);reg.pause();await assert.rejects(()=>reg.boundary(1,'B',[0,0]));assert.equal(events,1);reg.finish();await reg.begin();await reg.boundary(0,'C',[0,0]);reg.finish();assert.equal(events,2);
+const bad=h.create({...fake,exportPulse:async()=>{throw Error('quota')}});await bad.begin();await assert.rejects(()=>bad.boundary(0,'D',[0,0]));bad.finish();
+console.log('HOMEOSTASIS: 3073 capacity cases, five invalid inventories, cooperative interruption and retention failure');

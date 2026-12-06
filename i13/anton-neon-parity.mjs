@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-const ctx={window:{},matchMedia:()=>({matches:false})};vm.createContext(ctx);vm.runInContext(await readFile('anton-neon.js','utf8'),ctx);
+import {webcrypto} from 'node:crypto';
+import {TextEncoder} from 'node:util';
+const ctx={crypto:webcrypto,TextEncoder,window:{},matchMedia:()=>({matches:false})};vm.createContext(ctx);vm.runInContext(await readFile('anton-neon.js','utf8'),ctx);
 const n=ctx.window.AntonNeon,labels=[],g={save(){},restore(){},beginPath(){},ellipse(){},arc(){},moveTo(){},lineTo(){},fill(){},stroke(){},fillText(s){labels.push(s)}};
 n.paint(g,0,900,460);assert(labels.includes('OBSERVE 0'));assert(labels.includes('EXECUTE 0'));assert(labels.includes('RETAIN 0'));
 assert.equal(n.state().bits,'000');assert.equal(n.state().cell,13);assert.equal(n.state().recursiveCell,364);assert.equal(n.lattice.length,729);for(let i=0;i<729;i++){const v=n.lattice[i];assert.equal(n.index729(v),i);assert.equal(n.index729(Array.from(v,x=>-x)),728-i);for(const x of v){const [a,b]=n.pair(x);assert([-1,0,1].includes(a)&&[-1,0,1].includes(b));assert.equal(3*a+b,x);}}assert.throws(()=>n.index729([0,0,5]));assert.equal(n.cells.length,27);for(let i=0;i<27;i++){assert.equal(n.index(n.cells[i]),i);assert.equal(n.index(Array.from(n.cells[i],x=>-x)),26-i);}assert.throws(()=>n.index([0,0,2]));for(let d=1;d<=360;d++)assert.equal(n.sector(d),Math.floor((d-1)/120));assert.throws(()=>n.sector(0));assert.throws(()=>n.sector(361));n.event(0,'READ');assert.equal(n.state().bits,'100');assert.equal(n.state().cell,4);n.event(1,'VALIDATED');assert.equal(n.state().bits,'110');assert.equal(n.state().cell,13);n.event(2,'RETAINED');assert.equal(n.state().bits,'111');assert.equal(n.state().cell,22);assert.equal(n.state().polarity,'WHITE');n.paint(g,1,900,460);for(const s of ['OBSERVE 1','EXECUTE 1','RETAIN 1','RETAINED'])assert(labels.includes(s));
@@ -9,5 +11,9 @@ n.fail('HOLD');n.paint(g,2,900,460);assert.equal(labels.at(-1),'HOLD');assert.eq
 let routes=0;for(const v of n.lattice){const w=Array.from(v,x=>-x),path=n.route(v,w);assert.equal(path.length,v.reduce((s,x)=>s+2*Math.abs(x),0));let prev=v;for(const i of path){const q=n.lattice[i];assert.equal(q.reduce((s,x,k)=>s+Math.abs(x-prev[k]),0),1);prev=q;}assert.equal(n.index729(prev),n.index729(w));routes++;}
 const before=n.exportCirculation();assert.equal(before.records.length,7);assert.equal(before.records.at(-1).cell,n.state().recursiveCell);assert.equal(before.records.at(-1).complement,728-n.state().recursiveCell);assert.equal(before.observedCells.length,new Set(before.records.map(r=>r.cell)).size);before.records[0].cell=-99;assert.notEqual(n.exportCirculation().records[0].cell,-99);
 for(let i=n.state().observations;i<3072;i++)n.event(i%3,'CAPACITY FIXTURE');const full=JSON.stringify(n.exportCirculation().records);n.event(0,'AFTER CAPACITY');assert.equal(n.state().observations,3072);assert.equal(n.state().omitted,1);assert.equal(JSON.stringify(n.exportCirculation().records),full);assert.equal(routes,729);
+for(let n0=1;n0<=240;n0++)for(let i=0;i<3;i++){const p=n.pulse(i,n0);assert.equal(p.degree,120*i+(n0-1)%120+1);assert.equal(p.revolution,Math.floor((n0-1)/120));}
+const pack=await n.exportPulse();assert.equal(pack.count,3072);assert.equal((await n.verifyPulse(pack,pack.head)).count,3072);
+for(const kind of ['label','phase','prior','truncate']){const bad=JSON.parse(JSON.stringify(pack));if(kind==='label')bad.records[0].observation.label='tampered';if(kind==='phase')bad.records[0].observation.pulse.degree=360;if(kind==='prior')bad.records[1].prior='00'.repeat(32);if(kind==='truncate'){bad.records.pop();bad.count--;}await assert.rejects(()=>n.verifyPulse(bad,pack.head));}
+await assert.rejects(()=>n.verifyPulse(pack,'00'.repeat(32)));
 for(const p of ['anton-agent.js','soa.js']){const raw=await readFile(p,'utf8');new vm.Script(raw);assert(raw.includes('AntonNeon.event(2'));assert(raw.includes('AntonNeon.paint'));}
 console.log('NEON: event counters, hold state and actual agent hook syntax qualified');

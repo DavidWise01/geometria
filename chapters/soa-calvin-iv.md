@@ -1,0 +1,3 @@
+# CALVIN-IV — Organic Pulse
+
+CALVIN-III hosted and dedicated Pages PASS. Each channel event count defines phase (n−1)%120, revolution floor((n−1)/120), sector degree 120i+phase+1. Complete normal cycles align the three channel phases; incomplete cycles may diverge and are not artificially corrected. SHA256 asynchronous serialized observation sealing, bounded 3072 records, captured export prefix and caller-held head verification. Replay validates observation continuity, route, complementary cell, phase and digest. Five adversarial rejection tests and 720 pulse comparisons added. Session only; no reload durability or independent custody. Lighting is symbolic. No admission policy change. Hosted qualification pending.

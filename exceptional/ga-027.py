@@ -9,7 +9,7 @@ import sympy as s
 
 # One-based signed triples from exceptional/ga-026.js, blob d2cf5877.
 terms = [(1,2,3,1),(1,4,5,1),(1,6,7,1),(2,4,6,1),
-         (2,5,7,-1),(3,4,7,-1),(3,5,6,-1)]
+         (2,5,7,1),(3,4,7,-1),(3,5,6,-1)]
 axes = range(7)
 E = [tuple(int(i == j) for i in axes) for j in axes]
 checks = Counter()

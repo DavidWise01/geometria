@@ -65,7 +65,7 @@ NOTES = {
  'C': ([('*','V3','V1','V4'),('*','V2','V2','V5'),('-','V4','V5','V6')],
        lambda V,c: V['V6']==(-1)**c['n'],
        [{'V1':fib[n-1],'V2':fib[n],'V3':fib[n+1],'n':n} for n in range(1,40)]),
- 'D': ([('*','V1','V4','V5'),('*','V2','V3','V6'),('-','V5','V6','V7')],
+ 'D': ([('*','V1','V4','V5'),('*','V2','V3','V6'),('+','V5','V6','V7')],
        lambda V,c: V['V7']==c['V1']*c['V4']-c['V2']*c['V3'],
        [dict(zip(['V1','V2','V3','V4'],q)) for q in itertools.product(range(-2,3),repeat=4)]),
  'E': (E_OPS, lambda V,c: V['V23']==det3(c),

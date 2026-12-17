@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA-008 · The Architecture of the Toroidal Knot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a12;color:#eae5f3;font:16px system-ui}main{max-width:1180px;margin:auto;padding:24px}a{color:#cbb4ff}h1{font-size:clamp(26px,4vw,42px);color:#ebd097;line-height:1.12}h2{font-size:20px;color:#cbb4ff}header{border-bottom:1px solid #534663;padding-bottom:10px}.split{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;margin-top:20px}section{background:#14121e;border:1px solid #58486a;border-radius:14px;padding:18px;min-width:0}canvas{width:100%;height:440px;display:block;background:#080a12;border-radius:8px}label{display:block;margin:12px 0}input{width:100%;accent-color:#a78bfa}button{color:#f3e7c8;background:#241e36;border:1px solid #917bb6;border-radius:6px;padding:10px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b5efdb;font-size:13px}small{color:#b7acc6}.metric{font-size:26px;color:#f0d7a4;font-weight:600}.chapter{line-height:1.65}@media(max-width:780px){.split{grid-template-columns:1fr}canvas{height:340px}}
+</style>
+</head>
+<body><main><header><p><a href="../index.html">GEOMETRIA × AKASHA</a> · <a href="08-toroidal-knot.md">Original Chapter Eight draft</a></p><small>GA-008 · Chapter Eight</small><h1>The Architecture of the Toroidal Knot</h1><p>A surface holds the possibility of movement. A knot remembers its route.</p></header>
+<div class="split"><section><canvas id="surface" role="img" aria-label="Projected ring torus with the selected winding trajectory"></canvas><label>View rotation <input id="view" type="range" min="0" max="360" value="35"></label><small>48 × 36 wireframe; glowing curve shows one complete primitive traversal. This is a 2D projection, not an intersection detector.</small></section>
+<section><h2>Winding observatory</h2><label>Major winding p = <output id="pv">2</output><input id="p" type="range" min="1" max="48" value="2"></label><label>Minor winding q = <output id="qv">3</output><input id="q" type="range" min="1" max="36" value="3"></label><div id="kind" class="metric"></div><pre id="winding"></pre><button id="qualify">Run exhaustive qualification</button><pre id="result" aria-live="polite">Awaiting execution.</pre><small>Original and reduced pair are reported separately. No persistent ledger or Rust/WASM claim.</small></section></div>
+<section class="chapter" style="margin-top:20px"><h2>Constitution of binding</h2><p>On an embedded ring torus R &gt; r &gt; 0, γ(t) = ((R + r cos qt) cos pt, (R + r cos qt) sin pt, r sin qt). For positive integers p and q, put d = gcd(p,q). Both angular coordinates return exactly when pt and qt belong to 2πℤ. Bézout's identity gives the first return at T = 2π/d.</p><p>When d = 1 the closed parametrization traverses a primitive embedded curve once. When d &gt; 1, the complete interval 0 ≤ t ≤ 2π retraces that same curve d times. It does not generate d separate link components. Reduced (1,q) or (p,1) curves are unknots; (2,3) is the trefoil.</p><p>AKASHA retains the original winding pair as distinct provenance from the primitive geometric image. Qualification checks the bounded integer domain and floating-point evaluations, not a numerical proof of all knot types.</p><p><em>Winding preserves identity.<br>Complementary cycles bind without erasing origins.<br>One continuous trajectory remembers every crossing without surrendering ancestry.</em></p><p>Local qualification receipt: <strong id="receipt">22,479 assertions PASS; 1,728 pairs; 1,062 coprime; 666 retraced; maximum sampled closure residual 1.5758e-13. Executed in Node.js.</strong></p></section><footer><p>PAST : READ · PRESENT : OBSERVE · FUTURE : APPEND · HEGOMON · .dlw</p></footer></main>
+<script id="kernel">
+"use strict";
+const GA008 = (() => {
+  const tau = 2*Math.PI;
+  function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+  function winding(p,q){
+    if(!Number.isSafeInteger(p)||!Number.isSafeInteger(q)||p<1||q<1||p>48||q>36) throw new RangeError("winding domain: 1..48 × 1..36");
+    const d=gcd(p,q);return {p,q,d,a:p/d,b:q/d,period:tau/d};
+  }
+  function point(u,v,R,r){if(!(Number.isFinite(R)&&Number.isFinite(r)&&R>r&&r>0))throw new RangeError("ring torus only");return [(R+r*Math.cos(v))*Math.cos(u),(R+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)]}
+  function trajectory(p,q,t,R=3,r=1){return point(p*t,q*t,R,r)}
+  function dist(x,y){return Math.hypot(...x.map((v,i)=>v-y[i]))}
+  function qualify(){
+    let assertions=0,primitive=0,retraced=0,examined=0,largestClosureError=0;
+    const check=(ok,label)=>{assertions++;if(!ok)throw Error("Assertion "+assertions+": "+label)};
+    for(let p=1;p<=48;p++)for(let q=1;q<=36;q++){
+      const w=winding(p,q);examined++;w.d===1?primitive++:retraced++;
+      let oracle=1;for(let k=1;k<=Math.min(p,q);k++)if(p%k===0&&q%k===0)oracle=k;
+      check(w.d===oracle,"independent divisor scan");
+      check(gcd(w.a,w.b)===1,"primitive reduction");
+      check(w.a*w.d===p&&w.b*w.d===q,"original pair retained");
+      const N=p*q;let first=0;
+      for(let k=1;k<=N;k++)if((p*k)%N===0&&(q*k)%N===0){first=k;break}
+      check(first*w.d===N,"exact modular first return");
+      check(Math.abs(w.period/tau-first/N)<1e-15,"period matches rational return");
+      const error=dist(trajectory(p,q,0),trajectory(p,q,w.period));
+      largestClosureError=Math.max(largestClosureError,error);
+      check(error<1e-10,"3D closure");
+      check(dist(trajectory(p,q,0),trajectory(p,q,w.period/2))>1e-8,"half-period not closed");
+      for(const [R,r] of [[1.5,.2],[3,1],[5,1.4]]){
+        const t=w.period*0.371,x=trajectory(p,q,t,R,r);
+        check(Math.abs(Math.hypot(Math.hypot(x[0],x[1])-R,x[2])-r)<1e-10,"surface membership");
+        check(dist(x,trajectory(w.a,w.b,t*w.d,R,r))<1e-10,"reduced curve equivalence");
+      }
+    }
+    for(const [p,q] of [[0,1],[1,0],[-2,3],[2.5,3],[49,1],[1,37],[Infinity,1],[NaN,2]]){
+      let rejected=false;try{winding(p,q)}catch(e){rejected=e instanceof RangeError}check(rejected,"winding rejection");
+    }
+    for(const [R,r] of [[1,1],[1,2],[1,0],[1,-1],[Infinity,1],[3,NaN]]){
+      let rejected=false;try{point(0,0,R,r)}catch(e){rejected=e instanceof RangeError}check(rejected,"invalid torus rejection");
+    }
+    check(primitive+retraced===examined,"classification complete");
+    return {status:"PASS",assertions,examined,primitive,retraced,negativeControls:14,largestClosureError};
+  }
+  return {tau,winding,point,trajectory,qualify};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),c=$("surface"),g=c.getContext("2d");
+function draw(){
+ const p=Number($("p").value),q=Number($("q").value),w=GA008.winding(p,q),theta=Number($("view").value)*Math.PI/180;
+ $("pv").value=p;$("qv").value=q;
+ $("kind").textContent=w.d>1?"Retraced primitive":w.a===1||w.b===1?"Primitive unknot":p===2&&q===3?"Trefoil":"Primitive torus knot";
+ $("winding").textContent="Original: ("+p+", "+q+")\nReduced:  ("+w.a+", "+w.b+")\ngcd: "+w.d+"\nFirst closure: 2π/"+w.d+"\nTraversals over 2π: "+w.d;
+ const W=c.clientWidth,H=c.clientHeight,k=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);g.fillStyle="#080a12";g.fillRect(0,0,W,H);
+ const scale=Math.min(W,H)*.445/4,cs=Math.cos(theta),sn=Math.sin(theta),ct=Math.cos(.65),st=Math.sin(.65);
+ function project([x,y,z]){const X=x*cs-y*sn,Y=x*sn+y*cs;return [W/2+scale*X,H/2-scale*(Y*ct-z*st)]}
+ function line(points,color,width){g.beginPath();points.forEach((point,i)=>{const v=project(point);i?g.lineTo(...v):g.moveTo(...v)});g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ for(let i=0;i<48;i++)line(Array.from({length:37},(_,j)=>GA008.point(GA008.tau*i/48,GA008.tau*j/36,3,1)),"rgba(158,113,255,.23)",.7);
+ for(let j=0;j<36;j++)line(Array.from({length:49},(_,i)=>GA008.point(GA008.tau*i/48,GA008.tau*j/36,3,1)),"rgba(27,224,195,.18)",.7);
+ const n=128*Math.max(w.a,w.b);const curve=Array.from({length:n+1},(_,i)=>GA008.trajectory(w.a,w.b,GA008.tau*i/n));
+ g.shadowColor="#ffd37a";g.shadowBlur=8;line(curve,"#ffdf91",2);g.shadowBlur=0;
+}
+for(const id of ["p","q","view"])$(id).addEventListener("input",draw);
+$("qualify").addEventListener("click",()=>{try{$("result").textContent=JSON.stringify(GA008.qualify(),null,2)}catch(e){$("result").textContent="HOLD: "+e.message}});
+window.addEventListener("resize",draw);draw();
+</script></body></html>

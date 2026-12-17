@@ -1,0 +1,22 @@
+name: Notes engine receipt
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rerun every Note and compare with the committed receipt
+        working-directory: notes
+        run: |
+          python -I engine.py > fresh-receipt.json
+          cmp fresh-receipt.json engine-receipt.json
+          echo "receipt identical: $(sha256sum engine-receipt.json)"

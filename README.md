@@ -10,4 +10,5 @@ Seven chapter drafts: GA-003 golden ratio, GA-004 oriented area, GA-005 oriented
 Run cargo test. Serve index.html and lab.js on HTTPS or localhost.
 Browser ledger uses SHA-256; local session only. No WASM execution, persistent storage, independent custody, or external pinning yet.
 Pages deployment requires repository Pages activation and successful workflow.
+Manuscript: [Geometria, 13 chapters of 13 sections with one Interlude](chapters/geometria-manuscript.md). Its operation tables run in the [notes engine](notes/README.md), rechecked on every push.
 .dlw

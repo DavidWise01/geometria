@@ -12,8 +12,8 @@ jobs:
   i13:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: DavidWise01/I13-H1.1
           ref: b246828df7cba45c47156e39195b27e41f135bcd
@@ -203,7 +203,7 @@ jobs:
         run: node i13/restitution-parity.mjs string11m_embassy.wasm
       - name: Qualify Anton neon telemetry
         run: node i13/anton-neon-parity.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: soa-i13
           path: |

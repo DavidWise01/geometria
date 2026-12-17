@@ -15,14 +15,14 @@ jobs:
   qualify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch; Rust itself still tracks stable
       - run: cargo test
       - run: python witness.py && node witness.js && node custody.js && node noble.js && node spectral.js && node isotopes.js && node nuclear-spin.js && node resonance.js && node coherence.js && node quadrupole.js && node tensor.js && node hamiltonian.js && node unitary.js && node noble-quaternion.js && node noble-hopf.js && node noble-clifford.js && node noble-winding.js && node noble-homology.js && node noble-lattice.js && node noble-modular.js && node noble-ancestry.js && node noble-prime.js
       - run: node --check lab.js && node --check square.js && node --check cube.js && node --check tesseract.js && node --check torus.js && node --check clifford.js && node --check hopf.js && node --check quaternion.js && node --check spinor.js && node --check entanglement.js && node --check chrome.js && node --check temporal.js && node --check memory.js
       - name: Produce SOA105 archive
         run: cargo run --bin soa105_archive > soa105-checkpoint.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: soa105-genome
           path: |
@@ -39,7 +39,7 @@ jobs:
           unzip -q soa106-parent.zip -d soa106-parent
       - name: Qualify inherited archive
         run: cargo run --bin soa106_inherit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: soa106-lineage
           path: |
@@ -48,7 +48,7 @@ jobs:
             soa106-lineage.txt
             soa106-checkpoint.txt
           retention-days: 30
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: DavidWise01/I13-H1.1
           ref: b246828df7cba45c47156e39195b27e41f135bcd
@@ -268,8 +268,8 @@ jobs:
               target=pathlib.Path('site/chapters')/(p.name.split('-')[0]+'.html')
               target.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>GEOMETRIA</title><style>body{background:#14121f;color:#e9dcbf;max-width:740px;margin:40px auto;padding:20px;font:19px/1.7 Georgia}pre{white-space:pre-wrap;font:inherit}a{color:#c5a5ff}</style><a href="../">Laboratory</a><pre>'+body+'</pre>')
           PY
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site
   deploy:
@@ -279,5 +279,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment

@@ -1,0 +1,1 @@
+{'assertions': 31, 'pairs': 15, 'span_rank': 8}

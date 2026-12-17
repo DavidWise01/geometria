@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA-012 · The Architecture of the Hopf Fibration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f4f0e7;background:#090b15;font:16px/1.55 system-ui,sans-serif;--gold:#ffce86;--sea:#65e4d8;--sub:#b9b8d2;--line:#39374d}main{width:min(1140px,92%);margin:auto}nav,footer,.spread,.key,.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav,footer{padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}nav b,footer b{margin-right:auto;letter-spacing:.12em}a{color:#c8bbff;text-underline-offset:4px}header{padding:34px 0 24px}h1,h2,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.035em;line-height:1.12;margin:8px 0 14px}h2{font-size:28px;line-height:1.2}header p,.note,small,footer{color:var(--sub)}header p{font-size:18px}.tag,kbd,.key,.metric,output{font:13px ui-monospace,monospace;letter-spacing:.04em}.tag{color:var(--gold)}.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#111321}figure{margin:0;display:flex;flex-direction:column;min-width:0;background:radial-gradient(ellipse at center,#1b2237,#0c0e19 75%)}.key{padding:22px 22px 0;justify-content:center}.key span:before{content:"";display:inline-block;background:currentColor;width:10px;height:10px;border-radius:50%;margin-right:7px}.a{color:var(--gold)}.b{color:var(--sea)}canvas{display:block;width:100%;height:clamp(330px,40vw,510px);touch-action:pan-y;cursor:ew-resize}figcaption{padding:4px 20px 20px;text-align:center;color:var(--sub);font-size:14px;margin-top:auto}aside{padding:24px;border-left:1px solid var(--line)}label{display:block;margin:16px 0;font-size:14px;font-weight:550}select,button{border:1px solid #595970;color:inherit;font:inherit;background:#1d2033;border-radius:7px;padding:9px 11px;cursor:pointer}select,input[type=range]{display:block;width:100%;margin:6px 0}input{accent-color:#b9a5ff}output{float:right;color:#eee}button:hover{background:#30314b}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold)}.spread{justify-content:space-between;border-top:1px solid var(--line);padding:14px 0 0;margin-top:16px}.metric{font-size:28px;color:var(--sea)}.note,small{font-size:14px}.reading{display:grid;grid-template-columns:1.25fr 1fr;gap:6%;padding:38px 0}article p,.reading section p{margin:14px 0}article p{color:#dad9e6}.eq{color:var(--gold);background:#171827;padding:14px;font:clamp(14px,1.6vw,18px)/1.6 Georgia,serif;border-left:2px solid}.actions{margin-top:18px}#run{background:#e7d7ff;color:#201735;font-weight:600}pre{font:13px/1.6 ui-monospace,monospace;color:var(--sea);white-space:pre-wrap;overflow-wrap:anywhere}.poem{font:italic 19px/1.7 Georgia,serif;color:var(--gold);border-top:1px solid var(--line);padding:24px 0}footer{border-top:1px solid var(--line);border-bottom:0} @media(max-width:800px){.lab,.reading{grid-template-columns:100%;gap:0}aside{border-left:0;border-top:1px solid var(--line)}.reading section{padding-top:20px}nav{gap:10px}nav b{width:100%}.key{gap:12px;font-size:12px}canvas{height:310px}.reading{padding:26px 0}}
+</style></head><body><main>
+<nav><b>GEOMETRIA × AKASHA</b><a href="index.html">Index</a><a href="chapters/12.html">Chapter XII</a><a href="hopf.html">Equatorial chamber</a></nav>
+<header><span class="tag">GA-012 &nbsp; / &nbsp; S¹ ↪ S³ → S²</span><h1>The Architecture of the Hopf Fibration</h1><p>Choose two points on a sphere. Follow the circles above them and see where one passes through the other’s disk.</p></header>
+<div class="lab"><figure>
+<div class="key"><span class="a">Fiber A</span><span class="b">Fiber B</span><span>Disk crossing</span></div>
+<canvas id="scene" aria-label="Two linked Hopf fibers in stereographic projection. A white marker locates the intersection of fiber B with the interior of disk A."></canvas>
+<figcaption>Drag to rotate. The white point marks the crossing inside the gold circle.</figcaption></figure>
+<aside><h2>Choose a pair</h2><label class="a">A · Latitude / longitude<select id="first"></select></label><label class="b">B · Latitude / longitude<select id="second"></select></label>
+<label>View angle <output id="angle"></output><input type="range" id="rot" min="0" max="360" value="335"></label>
+<label>Elevation <output id="incl"></output><input type="range" id="tilt" min="-80" max="80" value="28"></label>
+<label><input type="checkbox" id="disk" checked> Show spanning disk A</label>
+<button id="next">Next pair</button> <button id="reset">Reset</button>
+<div class="spread"><span>Absolute linking number</span><strong class="metric" id="link"></strong></div>
+<p id="info" aria-live="polite" class="note"></p></aside></div>
+<div class="reading"><article><h2>From the torus to the sphere</h2>
+<p>On the Clifford torus of Chapter XI, two circles carry independent phases u and v. The Hopf map keeps their difference. Advancing both phases by the same amount traces a whole circle above one point of the equator.</p>
+<div class="eq">H(z₁, z₂) = (2 Re(z₁ z̄₂), 2 Im(z₁ z̄₂), |z₁|² − |z₂|²)</div>
+<p>Here |z₁|² + |z₂|² = 1. Multiplying both complex coordinates by eⁱᵗ leaves every component of H unchanged. Varying the two magnitudes moves the base point away from the equator. Every point of S² has a circle of preimages in S³.</p>
+<p>To see the link in three dimensions, project (x,y,z,w) to (x,y,z)/(1−w). The fiber over the south pole contains the projection point and appears as a line. We omit it from the circle experiment.</p>
+<p>Fiber B meets the plane of A twice. Only the crossing inside the disk contributes here. Its sign depends on orientation. Reversing one circle changes the sign while preserving the magnitude.</p>
+<small><a href="https://www.math.uni-tuebingen.de/ab/GeometrieWerkstatt/heller/thesis.pdf#page=15">Mathematical background · Conformal Submersions of S³, chapter 2</a></small></article>
+<section><h2>AKASHA · Pairwise checks</h2>
+<p id="receipt">All 666 distinct pairs linked once in the recorded run. All 53,768 checks passed across 37 fibers and 8,880 phase samples.</p>
+<p>The sample includes the north pole and 12 longitudes at each of three latitudes, 45° N, 0° and 45° S. Each pair is tested in both orders. The calculation solves for plane crossings and checks them independently with 240 straight segments per circle.</p>
+<p>Six controls cover coincident circles, the projection pole, boundary contact and two unlinked paths. The numerical checks use a tolerance of 10⁻¹⁰. They apply to this finite selection of fibers.</p>
+<div class="actions"><button id="run">Run all checks</button><button id="save" hidden>Save JSON</button></div><pre id="report" role="status"></pre>
+</section></div>
+<div class="poem">Two circles turn.<br>One phase moves through both coordinates.<br>Every point remembers the circle that carried it home.</div>
+<footer><b>.dlw</b><a href="chapters/11.html">XI · The Four-Dimensional Toroid</a><a href="chapters/13.html">XIII · The Quaternion Architecture</a></footer>
+</main><script id="kernel">
+"use strict";
+const Hopf=(()=>{
+ const tau=2*Math.PI,rad=Math.PI/180,eps=1e-10;
+ const dot=(a,b)=>a.reduce((t,x,i)=>t+x*b[i],0), sub=(a,b)=>a.map((x,i)=>x-b[i]),norm=a=>Math.hypot(...a);
+ function fiber(latitude,longitude){
+   const h=(90-latitude)*rad/2,l=longitude*rad,c=Math.cos(h),s=Math.sin(h),x=Math.cos(l),y=Math.sin(l);
+   if(!(Number.isFinite(l)&&latitude<=90&&latitude> -90))throw RangeError('Select a finite projected circle.');
+   return {latitude,longitude,c,s,l,normal:[-s*x,-s*y,c],center:[-s*y/c,s*x/c,0],radius:1/c,
+     target:[Math.cos(latitude*rad)*x,Math.cos(latitude*rad)*y,Math.sin(latitude*rad)]};
+ }
+ const fibers=[fiber(90,0),...[45,0,-45].flatMap(b=>Array.from({length:12},(_,i)=>fiber(b,30*i)))];
+ function lift(f,t){return [f.c*Math.cos(t+f.l),f.c*Math.sin(t+f.l),f.s*Math.cos(t),f.s*Math.sin(t)]}
+ function map([a,b,c,d]){return [2*(a*c+b*d),2*(b*c-a*d),a*a+b*b-c*c-d*d]}
+ function project([x,y,z,w]){if(!(1-w>eps))throw RangeError('Projection pole');return [x/(1-w),y/(1-w),z/(1-w)]}
+ const xyz=(f,t)=>project(lift(f,t));
+ // The plane of every projected fiber contains the origin. Its signed
+ // height on the other circle has a sinusoidal numerator and positive denominator.
+ function intersections(a,b){
+   const height=t=>dot(a.normal,lift(b,t).slice(0,3));
+   const C=height(0),S=height(Math.PI/2);
+   if(Math.hypot(C,S)<eps)throw RangeError('Coincident fiber planes');
+   const t0=Math.atan2(-C,S);
+   return [t0,t0+Math.PI].map(t=>{
+     const p=xyz(b,t),delta=a.radius-norm(sub(p,a.center));
+     if(Math.abs(delta)<=eps)throw RangeError('Boundary contact');
+     return {p,t,delta,inside:delta>0,sign:Math.sign(S*Math.cos(t)-C*Math.sin(t))};
+   });
+ }
+ const signed=hits=>hits.reduce((n,h)=>n+(h.inside?h.sign:0),0);
+ // Independent straight-segment crossings of the spanning disk.
+ function polygon(disk,points){
+   let count=0,value=0;
+   for(let j=0;j<points.length;j++){
+     const a=points[j],b=points[(j+1)%points.length],u=dot(disk.normal,a),v=dot(disk.normal,b);
+     if(Math.min(Math.abs(u),Math.abs(v))<eps)throw RangeError('Vertex on plane');
+     if(u*v>=0)continue;
+     const p=a.map((x,i)=>x+u/(u-v)*(b[i]-x)),gap=disk.radius-norm(sub(p,disk.center));
+     if(Math.abs(gap)<eps)throw RangeError('Boundary contact');
+     if(gap>0){count++;value+=Math.sign(v-u)}
+   }
+   return {count,value};
+ }
+ function qualify(){
+   let assertions=0,maxError=0,minMargin=Infinity,pairs=0,controls=0,phaseSamples=0,polygonTests=0;
+   const check=(v,msg)=>{assertions++;if(!v)throw Error('Check '+assertions+' failed at '+msg)};
+   const reject=fn=>{let ok=false;try{fn()}catch(e){ok=e instanceof RangeError}check(ok,'expected rejection');controls++};
+   const paths=fibers.map(f=>{
+     const path=[];
+     for(let k=0;k<240;k++){
+       const t=tau*(k+.317)/240,p=lift(f,t),q=map(p),r=project(p),e=norm(sub(q,f.target));
+       maxError=Math.max(maxError,e);phaseSamples++;
+       check(Math.abs(norm(p)-1)<eps,'S³');check(Math.abs(norm(q)-1)<eps,'S²');
+       check(e<eps,'base coordinate');check(Math.abs(dot(r,f.normal))<eps,'plane');
+       check(Math.abs(norm(sub(r,f.center))-f.radius)<eps,'circle radius');path.push(r)
+     }
+     check(norm(sub(lift(f,0),lift(f,tau)))<eps,'closure');return path
+   });
+   for(let i=0;i<fibers.length;i++)for(let j=i+1;j<fibers.length;j++){
+     const a=fibers[i],b=fibers[j];pairs++;
+     check(norm(sub(a.target,b.target))>eps,'distinct bases');
+     const ab=intersections(a,b),ba=intersections(b,a);
+     check(signed(ab)===signed(ba),'symmetry');
+     for(const [disk,hits,path] of [[a,ab,paths[j]],[b,ba,paths[i]]]){
+       check(hits.filter(x=>x.inside).length===1,'single piercing');
+       check(Math.abs(signed(hits))===1,'absolute linking');
+       for(const h of hits){
+         check(Math.abs(dot(disk.normal,h.p))<eps,'crossing plane');
+         minMargin=Math.min(minMargin,Math.abs(h.delta));
+       }
+       const got=polygon(disk,path);polygonTests++;
+       check(got.count===1&&got.value===signed(hits),'polygon agreement');
+       const reversed=polygon(disk,path.slice().reverse());polygonTests++;
+       check(reversed.value===-got.value,'orientation reversal');
+     }
+   }
+   const disk=fibers[0];
+   reject(()=>intersections(disk,disk));reject(()=>fiber(-90,0));reject(()=>project([0,0,0,1]));
+   reject(()=>polygon(disk,[[1,0,1],[1,0,-1],[3,0,-1],[3,0,1]]));
+   const outside=polygon(disk,[[3,0,1],[3,0,-1],[4,0,-1],[4,0,1]]);
+   check(outside.count===0&&outside.value===0,'disjoint control');controls++;
+   const twice=polygon(disk,[[.4,0,1],[.4,0,-1],[-.4,0,-1],[-.4,0,1]]);
+   check(twice.count===2&&twice.value===0,'opposite piercings cancel');controls++;
+   check(pairs===666,'pair census');
+   return {status:'PASS',assertions,fibers:fibers.length,phaseSamples,pairs,polygonTests,controls,maxError,minMargin}
+ }
+ return {fibers,tau,lift,map,xyz,intersections,signed,qualify};
+})();
+</script><script>
+const $=id=>document.getElementById(id),{fibers,tau,xyz,intersections,signed}=Hopf;
+const pairs=fibers.flatMap((f,i)=>fibers.slice(i+1).map((g,j)=>[i,i+j+1]));
+const canvas=$('scene'),ctx=canvas.getContext('2d'),choices=[$('first'),$('second')];
+for(const sel of choices)fibers.forEach(({latitude:b,longitude:l},i)=>sel.add(new Option(i===0?'North pole':(b===0?'Equator':Math.abs(b)+'° '+(b>0?'N':'S'))+' / '+l+'°',i)));
+const ids=()=>choices.map(e=>Number(e.value));
+function pair(i,j){choices[0].value=i;choices[1].value=j;refresh()}
+function reset(){$('rot').value=335;$('tilt').value=28;$('disk').checked=true;pair(13,16)}
+function refresh(){
+ const [i,j]=ids();
+ for(const [k,e] of choices.entries())for(const o of e.options)o.disabled=Number(o.value)===(k===0?j:i);
+ const a=fibers[i],b=fibers[j],hits=intersections(a,b),hit=hits.find(h=>h.inside);
+ $('link').textContent=Math.abs(signed(hits));$('info').textContent='B crosses the plane twice. One crossing lies inside disk A, '+hit.delta.toFixed(3)+' units from its rim.';
+ const width=canvas.clientWidth,height=canvas.clientHeight,r=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(width*r);canvas.height=Math.round(height*r);ctx.setTransform(r,0,0,r,0,0);
+ const angle=+$('rot').value,tilt=+$('tilt').value;
+ $('angle').value=angle+'°';$('incl').value=tilt+'°';
+ const u=angle*tau/360,v=tilt*tau/360;
+ function camera([x,y,z]){const p=x*Math.cos(u)-y*Math.sin(u),q=x*Math.sin(u)+y*Math.cos(u);return [p,q*Math.sin(v)-z*Math.cos(v),q*Math.cos(v)+z*Math.sin(v)]}
+ const rings=[a,b].map(f=>Array.from({length:361},(_,k)=>camera(xyz(f,tau*k/360))));
+ const all=rings.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const scale=.84*Math.min(width/(right-left),height/(bottom-top));
+ const px=([x,y])=>[width/2+scale*(x-(left+right)/2),height/2+scale*(y-(top+bottom)/2)];
+ if($('disk').checked){
+  ctx.beginPath();for(const p of rings[0])ctx.lineTo(...px(p));ctx.closePath();ctx.fillStyle='#ffce8624';ctx.fill();
+ }
+ const segments=[];rings.forEach((ring,k)=>ring.slice(1).forEach((end,t)=>segments.push({start:ring[t],end,z:(end[2]+ring[t][2])/2,k})));
+ segments.sort((a,b)=>a.z-b.z);ctx.lineCap='round';
+ const thick=width<500?5:7;
+ for(const {start,end,k} of segments){
+  const s=px(start),e=px(end);
+  ctx.strokeStyle=k?'#65e4d8':'#ffce86';ctx.lineWidth=thick;
+  ctx.beginPath();ctx.moveTo(...s);ctx.lineTo(...e);ctx.stroke();
+ }
+ const [x,y]=px(camera(hit.p));ctx.fillStyle='#101522';ctx.strokeStyle='#fff';ctx.lineWidth=3;
+ ctx.beginPath();ctx.arc(x,y,6,0,tau);ctx.stroke();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2,0,tau);ctx.fill()
+}
+for(const el of [...choices,$('rot'),$('tilt'),$('disk')])el.oninput=refresh;
+$('next').onclick=()=>{const [i,j]=ids().sort((x,y)=>x-y);pair(...pairs[(pairs.findIndex(([a,b])=>a===i&&b===j)+1)%pairs.length])};
+$('reset').onclick=reset;window.onresize=refresh;
+let drag;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,+$('rot').value]};
+canvas.onpointermove=e=>{if(drag){$('rot').value=((drag[1]+(e.clientX-drag[0])*.6)%360+360)%360;refresh()}};
+canvas.onlostpointercapture=()=>drag=null;
+let receipt;
+$('run').onclick=()=>{
+ $('save').hidden=true;
+ try{receipt=Hopf.qualify();$('report').textContent=JSON.stringify(receipt,null,2);$('save').hidden=false}
+ catch(e){$('report').textContent='HOLD · '+e.message}
+};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));a.download='ga012-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+reset();
+</script></body></html>

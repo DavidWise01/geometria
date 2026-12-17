@@ -1,1 +1,2 @@
 432
+{'delta_checks': 8, 'antisymmetric': 3, 'symmetric': 5}

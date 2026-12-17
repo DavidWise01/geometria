@@ -16,3 +16,16 @@ for G in gens:
    assert sum(A[l][i]*eps(l,j,k)+A[l][j]*eps(i,l,k)+A[l][k]*eps(i,j,l) for l in range(3))==0
    n+=1
 print(n)
+# v0+1, 2026-12-17, appended: delta-invariance separates the two filings.
+# X acting on the metric delta gives (X.delta)_ij = X_ji + X_ij.
+# It vanishes exactly when X is antisymmetric, so every A-slot generator must
+# give zero and every nonzero B-slot generator must not.
+m=0
+def on_delta(X):
+ return [[X[j][i]+X[i][j] for j in range(3)] for i in range(3)]
+for A,B in gens:
+ if any(map(any,A)):
+  assert on_delta(A)==zero(); m+=1
+ if any(map(any,B)):
+  assert on_delta(B)!=zero(); m+=1
+print({'delta_checks':m,'antisymmetric':sum(1 for A,_ in gens if any(map(any,A))),'symmetric':sum(1 for _,B in gens if any(map(any,B)))})

@@ -11,4 +11,6 @@ Run cargo test. Serve index.html and lab.js on HTTPS or localhost.
 Browser ledger uses SHA-256; local session only. No WASM execution, persistent storage, independent custody, or external pinning yet.
 Pages deployment requires repository Pages activation and successful workflow.
 Manuscript: [Geometria, 13 chapters of 13 sections with one Interlude](chapters/geometria-manuscript.md). Its operation tables run in the [notes engine](notes/README.md), rechecked on every push.
+
+Known-bad: branch `known-bad/note-d` changes one sign in Note D (op 3, `-` to `+`) and exists to stay red. [Pull request #1](https://github.com/DavidWise01/geometria/pull/1) shows the check failing on it in public. Never merge it. GA-027 is rechecked on every push the same way, against `exceptional/ga-027-results.json`.
 .dlw

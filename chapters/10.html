@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA-010 · The Irrational Toroid</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090a12;color:#eae5f3;font:16px system-ui}main{max-width:1240px;margin:auto;padding:24px}a{color:#cbb4ff}header{border-bottom:1px solid #534663;padding-bottom:10px}h1{font-size:clamp(26px,4vw,42px);line-height:1.12;color:#ebd097}h2{font-size:20px;color:#cbb4ff}small,caption{color:#b7acc6}.split{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:20px}section{background:#14121e;border:1px solid #58486a;border-radius:14px;padding:18px;min-width:0}canvas{width:100%;display:block;background:#080a12;border-radius:8px}#surface{height:410px}#map{height:auto;aspect-ratio:4/3;image-rendering:pixelated}label{display:block;margin:12px 0}select,input{width:100%;accent-color:#b99aff}select{background:#241e36;color:#fff;padding:8px;border:1px solid #917bb6;border-radius:6px}button{color:#f3e7c8;background:#241e36;border:1px solid #917bb6;border-radius:6px;padding:10px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b5efdb;font-size:13px;line-height:1.5}.metric{font-size:26px;color:#f0d7a4;font-weight:600}.chapter{line-height:1.65}.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:#b7acc6}.legend span{width:15px;height:15px;border-radius:2px;background:#f6cb75}.legend span.empty{background:#211c34}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 5px;text-align:right;border-bottom:1px solid #493b58}th:first-child,td:first-child{text-align:left}@media(max-width:780px){.split{grid-template-columns:1fr}#surface{height:320px}}
+</style></head><body><main>
+<header><p><a href="../index.html">GEOMETRIA × AKASHA</a> · <a href="09.html">GA-009 · Fibonacci Binding</a></p><small>GA-010 · Chapter Ten</small><h1>The Irrational Toroid</h1><p>Closure becomes recurrence without exact return.</p></header>
+<div class="split"><section><canvas id="surface" role="img" aria-label="Projected ring torus and sampled winding path"></canvas><label>View rotation <input id="view" type="range" min="0" max="360" value="35"></label><small>Numerical projection of the finite trajectory. Projection crossings are not spatial intersections.</small></section>
+<section><h2>Phase-space occupancy</h2><canvas id="map" width="480" height="360" role="img" aria-label="Exact cell occupancy in normalized major and minor phase coordinates"></canvas><div class="legend"><span></span>Observed <span class="empty"></span>Unobserved</div><label>Winding slope<select id="mode"><option value="phi">φ · irrational golden slope</option><option value="r32">3/2 · rational</option><option value="r138">13/8 · rational</option><option value="r3421">34/21 · rational</option><option value="r8955">89/55 · rational</option></select></label><label>Revolutions<select id="rounds"><option>1</option><option>2</option><option>4</option><option>8</option><option>16</option><option>32</option><option selected>64</option><option>128</option><option>256</option></select></label><div id="coverage" class="metric"></div><pre id="facts"></pre></section></div>
+<section style="margin-top:20px"><h2>Finite coverage comparison</h2><div style="overflow:auto"><table><thead><tr><th>Revolutions</th><th>φ</th><th>3/2</th><th>13/8</th><th>34/21</th><th>89/55</th></tr></thead><tbody id="comparison"></tbody></table></div><p><small>Observed cells out of 1,728. Full finite occupancy does not establish irrationality or mathematical density.</small></p><button id="qualify">Run exact qualification</button><pre id="result" aria-live="polite">Awaiting execution.</pre></section>
+<section class="chapter" style="margin-top:20px"><h2>Constitution of irrational movement</h2><p>On the ring torus set u(t)=t and v(t)=φt, where φ=(1+√5)/2. A nonzero return requires t=2πk and φt=2πm for integers k and m. This would imply φ=m/k, contradicting irrationality. Thus there is no nonzero exact return.</p><p>The irrational rotation kφ mod 1 is dense on the circle: the pigeonhole principle yields arbitrarily small nonzero circular differences between orbit points, whose successive multiples create arbitrarily fine nets. Forward-orbit closure also contains the opposite direction, by arbitrarily late returns to the origin. Applying the same argument at each fixed major phase establishes density of the continuous flow on the torus. A rational slope a/b in lowest terms instead gives a closed curve with period 2πb.</p><p>This experiment uses 48 major-phase column midpoints per revolution, and 36 minor-phase bins. For the golden slope, an integer square-root calculation gives the exact floor of nφ/d. No floating-point rounding decides occupancy. Integer-polynomial inequalities independently verify each floor; a separate numerical path is used only for illustration. The rational controls use exact integer division.</p><p>The stroboscopic near-return census examines the first 4,096 positive integer revolutions. The algebraic norm m²−mk−k² is nonzero for every tested pair with k&gt;0, and an exact half-phase test chooses the nearest integer m. This is a bounded qualification; the irrationality proof above is independent of the census.</p><p>AKASHA distinguishes finite cell coverage, algebraic direction and exact periodicity. These are different witnesses, not interchangeable conclusions.</p><p><em>Recurrence transcends closure.<br>Finite observations preserve their measured boundaries.<br>Nonperiodic movement approaches every region without promising exact return.</em></p><p>Executed local qualification: <strong>245,879 assertions PASS; 61,440 exact phase samples; 4,096 norm witnesses; full golden-slope cell coverage at 64 revolutions on the tested horizon grid.</strong></p></section>
+<footer><p>PAST : READ · PRESENT : OBSERVE · FUTURE : APPEND · HEGOMON · .dlw</p></footer></main>
+<script id="kernel">
+"use strict";
+const GA010=(()=>{
+  const U=48,V=36,max=256,phi=(1+Math.sqrt(5))/2,tau=2*Math.PI,horizons=[1,2,4,8,16,32,64,128,256];
+  const modes={phi:null,r32:[3n,2n],r138:[13n,8n],r3421:[34n,21n],r8955:[89n,55n]};
+  function mode(key){if(!Object.hasOwn(modes,key))throw new RangeError("unknown slope");return modes[key]}
+  function root(n){if(n<0n)throw new RangeError("negative radicand");if(n<2n)return n;let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));for(;;){let y=(x+n/x)/2n;if(y>=x)return x;x=y}}
+  function phifloor(n,d){if(n<0n||d<=0n)throw new RangeError("invalid phase");return (n+root(5n*n*n))/(2n*d)}
+  function floorPhase(key,n,d){const r=mode(key);return r?n*r[0]/(d*r[1]):phifloor(n,d)}
+  function phaseBin(key,k,j){const n=BigInt(96*k+2*j+1),d=96n;return Number(floorPhase(key,n*36n,d)-36n*floorPhase(key,n,d))}
+  function occupancy(key,N){mode(key);if(!Number.isInteger(N)||N<1||N>max)throw new RangeError("revolutions 1..256");const cells=new Uint16Array(U*V);let occupied=0;for(let k=0;k<N;k++)for(let j=0;j<U;j++){const b=phaseBin(key,k,j),id=j*V+b;if(b<0||b>=V)throw Error("bin");if(cells[id]++===0)occupied++}return {cells,occupied,samples:U*N}}
+  function validFloor(key,n,d,m){const r=mode(key);if(r)return m*d*r[1]<=n*r[0]&&(m+1n)*d*r[1]>n*r[0];if(n===0n)return m===0n;const poly=a=>a*a-a*n-n*n;return m>=0n&&poly(m*d)<0n&&poly((m+1n)*d)>0n}
+  function slope(key){const r=mode(key);return r?Number(r[0])/Number(r[1]):phi}
+  function point(u,v,R=3,r=1){return [(R+r*Math.cos(v))*Math.cos(u),(R+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)]}
+  function qualify(){
+    let assertions=0,phaseSamples=0,normWitnesses=0,best={k:0,distance:Infinity};const coverage={};
+    const check=(ok,label)=>{assertions++;if(!ok)throw Error("Assertion "+assertions+": "+label)};
+    for(const key of Object.keys(modes)){
+      let prev=0,firstFull=null;const points=[];const r=mode(key);
+      for(let k=0;k<max;k++)for(let j=0;j<U;j++){
+        const n=BigInt(96*k+2*j+1),d=96n,a=floorPhase(key,n,d),b=floorPhase(key,n*36n,d),bin=Number(b-36n*a);phaseSamples++;
+        check(validFloor(key,n,d,a),"independent phase-floor bounds");
+        check(validFloor(key,n*36n,d,b),"independent scaled-floor bounds");
+        check(bin>=0&&bin<V&&phaseBin(key,k,j)===bin,"exact bin in range");
+        if(r&&k>=Number(r[1]))check(phaseBin(key,k-Number(r[1]),j)===bin,"rational period repeated");
+      }
+      for(const N of horizons){
+        const x=occupancy(key,N);check(x.samples===U*N&&x.cells.reduce((a,b)=>a+b,0)===U*N,"sample conservation");
+        check(x.occupied===x.cells.filter(v=>v>0).length,"occupancy census");
+        check(x.occupied>=prev&&x.occupied<=U*V,"monotone bounded occupation");
+        if(x.occupied===U*V&&firstFull===null)firstFull=N;
+        prev=x.occupied;points.push(x.occupied);
+      }
+      if(r){
+        const q=Number(r[1]),p=Number(r[0]);let first=0;
+        for(let k=1;k<=q;k++)if((k*p)%q===0){first=k;break}
+        check(first===q,"first exact rational strobe return");
+        const a=occupancy(key,q),b=occupancy(key,max);
+        check(a.occupied===b.occupied,"rational occupation saturates after denominator");
+      }
+      coverage[key]={counts:points,firstFull};
+    }
+    for(let k=1;k<=4096;k++){
+      const n=BigInt(k),f=phifloor(n,1n),half=phifloor(2n*n,1n),m=f+(half-2n*f),norm=m*m-m*n-n*n;
+      check(validFloor("phi",n,1n,f)&&validFloor("phi",2n*n,1n,half),"exact nearest-integer selection");
+      check(m===f||m===f+1n,"nearest candidate");
+      check(norm!==0n,"nonzero algebraic norm");normWitnesses++;
+      const distance=Number(norm<0n?-norm:norm)/(Number(m)-k*(1-phi));
+      check(distance>0&&distance<=.5,"positive near-return distance");
+      if(distance<best.distance)best={k,distance};
+    }
+    for(const [key,N] of [["phi",0],["phi",257],["phi",1.5],["phi",NaN],["unknown",1],[null,1]]){
+      let rejected=false;try{occupancy(key,N)}catch(e){rejected=e instanceof RangeError}check(rejected,"invalid control rejected");
+    }
+    check(coverage.phi.counts.at(-1)===U*V,"finite golden occupancy complete");
+    check(coverage.r8955.counts.at(-1)===U*V,"rational full-coverage control");
+    return {status:"PASS",assertions,phaseSamples,normWitnesses,negativeControls:6,best,horizons,coverage};
+  }
+  return {U,V,max,phi,tau,horizons,modes,occupancy,slope,point,qualify};
+})();
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),c=$("surface"),g=c.getContext("2d"),map=$("map"),mg=map.getContext("2d");
+function draw(){
+ const type=$("mode").value,N=Number($("rounds").value),theta=Number($("view").value)*Math.PI/180,x=GA010.occupancy(type,N),a=GA010.slope(type);
+ $("coverage").textContent=x.occupied.toLocaleString()+" / 1,728 cells";
+ $("facts").textContent="Samples: "+x.samples.toLocaleString()+"\nCoverage: "+(100*x.occupied/1728).toFixed(2)+"%\nSlope: "+a.toPrecision(12)+" (rounded display)\n"+(type==="phi"?"No nonzero exact return (irrationality proof).":"Exact closure: "+String(GA010.modes[type][1])+" revolutions.");
+ mg.fillStyle="#211c34";mg.fillRect(0,0,480,360);for(let j=0;j<48;j++)for(let b=0;b<36;b++)if(x.cells[j*36+b]){mg.fillStyle="#f6cb75";mg.fillRect(j*10,(35-b)*10,9,9)}
+ const W=c.clientWidth,H=c.clientHeight,k=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);g.fillStyle="#080a12";g.fillRect(0,0,W,H);
+ const scale=Math.min(W,H)*.445/4,cs=Math.cos(theta),sn=Math.sin(theta),ct=Math.cos(.65),st=Math.sin(.65);
+ function project([x,y,z]){const X=x*cs-y*sn,Y=x*sn+y*cs;return [W/2+scale*X,H/2-scale*(Y*ct-z*st)]}
+ function line(points,color,width){g.beginPath();points.forEach((point,i)=>{const v=project(point);i?g.lineTo(...v):g.moveTo(...v)});g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+ for(let i=0;i<48;i++)line(Array.from({length:37},(_,j)=>GA010.point(GA010.tau*i/48,GA010.tau*j/36)),"rgba(158,113,255,.19)",.7);
+ for(let j=0;j<36;j++)line(Array.from({length:49},(_,i)=>GA010.point(GA010.tau*i/48,GA010.tau*j/36)),"rgba(27,224,195,.16)",.7);
+ const segments=96*N,curve=Array.from({length:segments+1},(_,i)=>{const t=GA010.tau*i/96;return GA010.point(t,a*t)});
+ line(curve,"rgba(255,214,143,.75)",1.15);
+}
+for(const id of ["mode","rounds","view"])$(id).addEventListener("input",draw);window.addEventListener("resize",draw);
+$("qualify").addEventListener("click",()=>{try{const r=GA010.qualify();$("result").textContent=JSON.stringify(r,null,2)}catch(e){$("result").textContent="HOLD: "+e.message}});
+const keys=Object.keys(GA010.modes);
+for(const N of GA010.horizons){const row=document.createElement("tr");for(const value of [N,...keys.map(k=>GA010.occupancy(k,N).occupied)]){const td=document.createElement("td");td.textContent=value.toLocaleString();row.append(td)}$("comparison").append(row)}draw();
+</script></body></html>

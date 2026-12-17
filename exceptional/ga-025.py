@@ -1,7 +1,7 @@
 from fractions import Fraction as F
 # Formal radial coefficients, normalized nearly Kahler identities.
 def residual(r,a,b,c):
- return (r*r*(3-a),r**3*b,r**3*(2+c),r**4*0)
+ return (r*r*(3+a),r**3*b,r**3*(2+c),r**4*0)
 n=0
 for k in range(1,26):
  r=F(k,5)

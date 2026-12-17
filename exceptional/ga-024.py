@@ -6,7 +6,7 @@ for i in range(3):
   A=zero(); A[i][j]=1; A[j][i]=-1; gens.append((A,zero()))
   B=zero(); B[i][j]=B[j][i]=1; gens.append((zero(),B))
 for i in range(2):
- B=zero(); B[i][i]=1; B[2][2]=-1; gens.append((zero(),B))
+ B=zero(); B[i][i]=1; B[2][2]=1; gens.append((zero(),B))
 def eps(i,j,k):
  return 0 if len({i,j,k})<3 else (1 if (i-j)*(j-k)*(k-i)>0 else -1)
 n=0

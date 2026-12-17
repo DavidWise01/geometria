@@ -1,0 +1,79 @@
+{
+  "study": "GA-027",
+  "predecessor_blob": "d2cf5877b423cb8d0b89b4288de9ccff81ef8442",
+  "arithmetic": "exact integers, rationals and polynomials",
+  "coordinate_planes": [
+    {
+      "axes": "123",
+      "signed_phi": 1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "145",
+      "signed_phi": 1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "167",
+      "signed_phi": 1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "246",
+      "signed_phi": 1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "257",
+      "signed_phi": -1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "347",
+      "signed_phi": -1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    },
+    {
+      "axes": "356",
+      "signed_phi": -1,
+      "orbit": 8,
+      "stabilizer": 6,
+      "normal": 4
+    }
+  ],
+  "rational_frames": {
+    "positive": 27,
+    "nonassociative": 675,
+    "reversed": 27
+  },
+  "passed": {
+    "real part vanishes": 1,
+    "polynomial identity in 21 indeterminates": 1,
+    "single sign error detected": 1,
+    "infinitesimal stabilizer of form": 1,
+    "coordinate replay": 35,
+    "orbit rank": 7,
+    "plane stabilizer dimension": 7,
+    "associator differential rank": 7,
+    "orbit fills kernel": 7,
+    "coordinate support": 1,
+    "orthonormal frame": 729,
+    "signed calibration": 729,
+    "associator norm squared": 729,
+    "squared defect": 729
+  },
+  "total": 2984,
+  "failed": 0
+}

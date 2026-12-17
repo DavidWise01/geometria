@@ -1,0 +1,94 @@
+{
+  "study": "Notes A to N",
+  "form": "Lovelace's Note G: operations on variable columns",
+  "notes": {
+    "A": {
+      "operations": 3,
+      "cases": 4
+    },
+    "C": {
+      "operations": 3,
+      "cases": 39
+    },
+    "D": {
+      "operations": 3,
+      "cases": 625
+    },
+    "E": {
+      "operations": 14,
+      "cases": 500
+    },
+    "F": {
+      "operations": 3,
+      "cases": 1
+    },
+    "G": {
+      "operations": 6,
+      "cases": 3
+    },
+    "H": {
+      "operations": 15,
+      "cases": 500
+    },
+    "I": {
+      "operations": 5,
+      "cases": 5
+    },
+    "J": {
+      "operations": 1,
+      "cases": 1
+    },
+    "K": {
+      "operations": 5,
+      "cases": 4
+    },
+    "M": {
+      "operations": 5,
+      "cases": 1
+    },
+    "B": {
+      "operations": 3,
+      "cycle": true,
+      "cases": 48
+    },
+    "L": {
+      "operations": 2,
+      "cycle": true,
+      "cases": 1
+    },
+    "G_continued": {
+      "operations_per_pass": 4,
+      "cycle": true,
+      "cases": 4,
+      "mesh_48x36": {
+        "vertices": 1728,
+        "edges": 3456,
+        "faces": 1728,
+        "V-E+F": 0
+      }
+    },
+    "N": {
+      "operations": 7,
+      "cases": 1,
+      "lines": [
+        "123",
+        "145",
+        "167",
+        "246",
+        "257",
+        "347",
+        "356"
+      ],
+      "pairs_covered": 21
+    }
+  },
+  "cases_total": 1737,
+  "known_bad_detected": {
+    "D: op 3 changed to +": true,
+    "E: op 14 changed to -": true,
+    "H: op 7 changed to +": true,
+    "N: line 356 replaced by 256": true,
+    "G continued: one pass dropped": true
+  },
+  "failed": 0
+}

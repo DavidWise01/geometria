@@ -1,0 +1,1 @@
+{'assertions': 486, 'points': 7, 'pairs': 105, 'zero': 21, 'nonzero': 84, 'squared_norms': [0, 16]}

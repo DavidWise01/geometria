@@ -10,3 +10,5 @@ for x,y in combinations(V,2):
  M.append(s.Matrix([s.re(z) for z in A]+[s.im(z) for z in A]))
 r=s.Matrix.hstack(*M).rank(); assert r==8; n+=1
 print({'assertions':n,'pairs':len(M),'span_rank':r})
+# v0+1, 2026-12-17, appended: tested with sympy==1.14.0, the version GA-027 names.
+# The original lines named no version; this note records the one the check installs.

@@ -1,4 +1,4 @@
-const triples=[[1,2,3,1],[1,4,5,1],[1,6,7,1],[2,4,6,1],[2,5,7,-1],[3,4,7,-1],[3,5,6,-1]];
+const triples=[[1,2,3,1],[1,4,5,1],[1,6,7,1],[2,4,6,1],[2,5,7,1],[3,4,7,-1],[3,5,6,-1]];
 const all=[1,2,3,4,5,6,7], phi=new Map(triples.map(t=>[t.slice(0,3).join(''),t[3]]));
 const comp=a=>all.filter(x=>!a.includes(x));
 const sign=a=>a.reduce((s,x,i)=>s*((a.slice(i+1).filter(y=>y<x).length%2)?-1:1),1);

@@ -1,7 +1,8 @@
 name: Known-bad stays red
-# The branch known-bad/note-d changes one sign in Note D (op 3, - to +).
-# Running the engine on it must FAIL. If it ever passes, the engine's own
-# checks have gone blind, and this job turns red to say so.
+# Each known-bad/* branch changes one sign on purpose. Its check must FAIL there.
+# If one ever passes, that check has gone blind, and its job turns red to say so.
+#   known-bad/note-d : Note D op 3, - to +    -> the engine's own assertions
+#   known-bad/ga-026 : GA-026 line 2 5 7 sign -> only the baseline comparison
 on:
   schedule:
     - cron: '17 9 * * 1'
@@ -28,3 +29,21 @@ jobs:
             exit 1
           fi
           echo "refused as expected:"; tail -n 2 err.txt
+  known-bad-ga-026:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: known-bad/ga-026
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: The GA-026 baseline must refuse the flipped sign
+        working-directory: exceptional
+        run: |
+          node ga-026.js > fresh.txt
+          if cmp -s fresh.txt ga-026-results.txt; then
+            echo "::error::known-bad/ga-026 MATCHED its baseline: the GA-026 lamp has gone blind"
+            exit 1
+          fi
+          echo "refused as expected: output differs from the baseline"

@@ -82,7 +82,7 @@
       "pairs_covered": 21
     }
   },
-  "cases_total": 1737,
+  "cases_total": 1736,
   "known_bad_detected": {
     "D: op 3 changed to +": true,
     "E: op 14 changed to -": true,

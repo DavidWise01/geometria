@@ -2,6 +2,7 @@ name: GEOMETRIA qualification and Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +10,9 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: geometria-pages
+  # Pushes to main keep one shared, never-cancelled queue for Pages.
+  # Each pull request gets its own group, so it never waits behind a deploy.
+  group: ${{ github.event_name == 'pull_request' && format('geometria-pr-{0}', github.ref) || 'geometria-pages' }}
   cancel-in-progress: false
 jobs:
   qualify:
@@ -30,10 +33,10 @@ jobs:
             soa105-checkpoint.txt
           retention-days: 30
       - name: Acquire exact historical SOA105 artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
+        # The Actions artifact 15746619389 expires 2027-01-02. The same bytes are
+        # kept in the repository, checked against the same SHA-256 as before.
         run: |
-          gh api /repos/DavidWise01/geometria/actions/artifacts/15746619389/zip > soa106-parent.zip
+          cp archives/soa105-genome.zip soa106-parent.zip
           echo 'e4826801d724aadd3afc3ab7467f834fd3e6b2f12cd9915044d6bbb5ea748c69  soa106-parent.zip' | sha256sum -c -
           mkdir soa106-parent
           unzip -q soa106-parent.zip -d soa106-parent
@@ -274,6 +277,8 @@ jobs:
           path: site
   deploy:
     needs: qualify
+    # Pull requests qualify only; they never publish.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

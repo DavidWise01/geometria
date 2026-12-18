@@ -13,4 +13,6 @@ Pages deployment requires repository Pages activation and successful workflow.
 Manuscript: [Geometria, 13 chapters of 13 sections with one Interlude](chapters/geometria-manuscript.md). Its operation tables run in the [notes engine](notes/README.md), rechecked on every push.
 
 Known-bad: branch `known-bad/note-d` changes one sign in Note D (op 3, `-` to `+`) and exists to stay red. [Pull request #1](https://github.com/DavidWise01/geometria/pull/1) shows the check failing on it in public. Never merge it. GA-027 is rechecked on every push the same way, against `exceptional/ga-027-results.json`; GA-023, GA-024 and GA-025 each have their own check against a baseline first recorded on 2026-12-17. All five checks (`receipt`, `ga-023`, `ga-024`, `ga-025`, `ga-027`) are required before anything merges into `main`.
+
+How changes land: every change arrives as a pull request; it merges only when all five checks are green; nobody can bypass that, the owner included. A deliberately red pull request was refused on 2026-12-18 to prove it.
 .dlw

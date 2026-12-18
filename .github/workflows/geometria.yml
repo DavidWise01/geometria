@@ -2,6 +2,7 @@ name: GEOMETRIA qualification and Pages
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +10,9 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: geometria-pages
+  # Pushes to main keep one shared, never-cancelled queue for Pages.
+  # Each pull request gets its own group, so it never waits behind a deploy.
+  group: ${{ github.event_name == 'pull_request' && format('geometria-pr-{0}', github.ref) || 'geometria-pages' }}
   cancel-in-progress: false
 jobs:
   qualify:
@@ -274,6 +277,8 @@ jobs:
           path: site
   deploy:
     needs: qualify
+    # Pull requests qualify only; they never publish.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

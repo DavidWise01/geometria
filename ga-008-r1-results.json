@@ -1,0 +1,14 @@
+{
+  "revision": "GA-008 R1",
+  "status": "PASS",
+  "checks": 265229,
+  "pairs": 1728,
+  "coprime": 1062,
+  "retraced": 666,
+  "components": 4384,
+  "meridianPoints": 42336,
+  "negativeControls": 12,
+  "tolerance": 1e-10,
+  "maxClosure": 1.5757627907445814e-13,
+  "maxSurface": 1.2212453270876722e-15
+}

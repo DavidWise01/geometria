@@ -1,0 +1,33 @@
+{
+  "edges": 108485,
+  "controlChecks": 410835,
+  "transactions": 1024,
+  "traceRows": 102400,
+  "roomReads": 1024,
+  "simultaneousReads": 1023,
+  "resetCuts": 99,
+  "invalidInputs": 8,
+  "busyRefusals": 1024,
+  "fullRefusals": 1,
+  "floatEscapeDifferences": 1,
+  "maxPinDelta": 0.6875,
+  "maxPhaseCurrentError": 0.000007559296178016872,
+  "maxJacobiArithmeticError": 0.000018102622962201664,
+  "boot": {
+    "aSteps": 96,
+    "bSteps": 53,
+    "aEscaped": 0,
+    "bEscaped": 1,
+    "x": 1,
+    "y": 0.5520782470703125,
+    "z": 0.86602783203125
+  },
+  "boundary": {
+    "inputSeed": 1.000000001,
+    "quantizedSeed": 1,
+    "floatEscape": 30,
+    "rtlEscape": null
+  },
+  "distinctDifferingOrbits": 1,
+  "status": "PASS"
+}

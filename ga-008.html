@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GA-008 R1 · The Architecture of the Toroidal Knot</title>
+<style>
+:root{color-scheme:dark;--gold:#ffda92;--mint:#76e5d1;--muted:#b6b3c9;--line:#343346}
+*{box-sizing:border-box}
+body{margin:auto;width:min(1180px,92%);background:#0c0c15;color:#f4eee4;font:16px/1.55 system-ui,sans-serif}
+nav,footer,.row,.tabs,header,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,footer{padding:22px 0;border-bottom:1px solid var(--line)}
+a{color:#d1c6ff;text-underline-offset:4px}
+nav a:first-child{text-decoration:none;color:var(--gold)}
+.mono,small,nav,footer{font:12px/1.6 ui-monospace,monospace;letter-spacing:.08em}
+small,footer,.mono{color:var(--muted)}
+header{padding:32px 0 23px}
+h1,h2,p{margin:0}
+h1,h2,blockquote{font:normal clamp(32px,4.3vw,58px)/1.1 Georgia,serif;letter-spacing:-.035em}
+h2{font-size:30px;letter-spacing:-.02em}
+header p{color:var(--muted);margin-top:10px}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(305px,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+figure{margin:0;background:radial-gradient(ellipse,#211e34,#090a13 76%);display:flex;flex-direction:column;justify-content:space-between;padding:20px;min-width:0}
+#plot{width:100%;height:clamp(350px,37vw,480px);display:block;touch-action:none;cursor:grab}
+#plot:active{cursor:grabbing}
+aside{background:#171622;padding:24px;border-left:1px solid var(--line)}
+button{background:#1d1d2c;color:inherit;cursor:pointer;border:1px solid #47445b;border-radius:7px;font:inherit;font-size:14px;padding:8px 12px}
+button:hover,button:focus-visible{border-color:var(--gold)}
+.tabs{gap:5px}
+.tabs button{flex:1}
+button[aria-pressed=true]{background:var(--gold);color:#201928;border-color:transparent}
+label{display:block;margin:18px 0 10px}
+output,.gold{color:var(--gold)}
+output{font:22px Georgia,serif}
+input{width:100%;accent-color:var(--gold);margin:9px 0}
+#title{color:var(--gold);font:22px Georgia,serif}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 20px}
+.presets button{padding:6px 10px}
+#explain{min-height:76px;font-size:15px;color:#dfdbe8;margin:9px 0}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px;margin:0 0 16px;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+#cut{width:100%;height:32px;display:block}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+article{display:grid;grid-template-columns:1.2fr 1fr;gap:7%;margin:44px auto}
+article p{margin:15px 0;color:#d3d0df}
+.math{color:var(--mint);font:21px/1.6 Georgia,serif}
+blockquote{font-size:21px;letter-spacing:0;line-height:1.6;margin:30px 0;color:var(--gold)}
+#status{display:block;color:var(--mint);margin:15px 0;white-space:pre-line}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:790px){main,article{grid-template-columns:100%;gap:0}#plot{height:clamp(245px,76vw,400px)}aside{border:0;border-top:1px solid var(--line)}figure,aside{padding:16px}article section{margin-bottom:24px}header{padding-top:20px}#explain{min-height:0}}
+</style>
+</head>
+<body>
+<nav><a href="index.html">GEOMETRIA × AKASHA</a><span>GA-008 / R1</span><a href="chapters/08.html">Chapter Eight ↗</a></nav>
+<header><div><h1>The Architecture of the Toroidal Knot</h1>
+<p>Follow one thread around the ring. Then give a second thread a different starting angle.</p></div></header>
+<main>
+<figure>
+<div class="row"><span id="title"></span><span class="mono">R = 3 &nbsp; r = 1</span></div>
+<canvas id="plot" role="img" tabindex="0" aria-label="Projected torus link" aria-describedby="explain help"></canvas>
+<div class="row"><small id="help">Drag or use arrow keys to rotate.</small><div class="controls"><button id="mesh" aria-pressed="true">Wireframe</button><button id="reset">Reset view</button></div></div>
+</figure>
+<aside>
+<div class="tabs" aria-label="Construction">
+<button id="one" aria-pressed="false">One path</button><button id="all" aria-pressed="true">Full link</button>
+</div>
+<label><span class="row">Major winding · p <output for="p" id="pv"></output></span><input type="range" min="1" max="48" id="p" value="4"></label>
+<label><span class="row">Minor winding · q <output for="q" id="qv"></output></span><input type="range" min="1" max="36" id="q" value="6"></label>
+<div class="presets"><button data-pair="2,3">Trefoil</button><button data-pair="2,2">Hopf link</button><button data-pair="4,6">Two trefoils</button></div>
+<hr>
+<dl><dt>Common divisor d</dt><dd id="gcd"></dd><dt>Primitive winding</dt><dd id="pair"></dd><dt>First return of (pt, qt)</dt><dd id="period"></dd></dl>
+<p id="explain" aria-live="polite"></p>
+<small>MERIDIAN AT u = 0 · UNROLLED</small>
+<canvas id="cut" role="img" aria-label="Intersections with a cross section of the torus"></canvas>
+<small id="cutText"></small>
+</aside>
+</main>
+<article>
+<section>
+<h2>When does a path return?</h2>
+<p>Imagine a line of wet paint. Wind it four times around the ring and six times around the tube. Halfway through, the brush touches its first mark. The rest of the journey lays fresh paint over the same trefoil.</p>
+<p class="math">γ(t) = P(pt, qt) &nbsp;·&nbsp; T = 2π / d</p>
+<p>Here P(u,v) = ((3 + cos v) cos u, (3 + cos v) sin u, sin v). Both angles must return together. Write d = gcd(p,q), a = p/d and b = q/d. Since a and b are coprime, an integer combination of a and b equals one. So if pt and qt are whole turns, dt must also be a whole turn. The first positive return is 2π/d.</p>
+<p>For d = 1 a single circuit closes the curve. If either reduced winding equals one, that curve is an unknot. The pair (2, 3) gives a trefoil.</p>
+<blockquote>One thread returns.<br>Another starts a quarter turn away.<br>Two trefoils share the ring without sharing a point.</blockquote>
+</section>
+<section>
+<h2>Where does the next thread begin?</h2>
+<p>For (4, 6), start the second thread a quarter turn farther around the tube. For any pair, let j run from 0 through d − 1 and trace each curve once over 0 ≤ s ≤ 2π.</p>
+<p class="math">u = as &nbsp;·&nbsp; v = bs + 2πj/p<br>av − bu ≡ 2πj/d &nbsp; (mod 2π)</p>
+<p>Each thread keeps its own phase. A shared point on this ring torus would give the same angles modulo a full turn, hence the same phase. Distinct phases rule that out, even where the projection shows a crossing.</p>
+<p>At the meridian, each dot marks one of p possible positions around the tube. Thread j visits positions (qk + j) mod p for 0 ≤ k &lt; a. Select <em>One path</em> to see which positions it misses.</p>
+<hr>
+<div class="row"><button id="run">Check all 1,728 pairs</button><button id="save">Export JSON</button></div>
+<small id="status" role="status">Checks run locally. Export includes the current construction and any completed test run.</small>
+<small>Positive integers only · 48 × 36 wireframe · 3D samples use tolerance 10⁻¹⁰. The view uses orthographic projection. No persistent ledger.</small>
+</section>
+</article>
+<footer><span>GEOMETRIA × AKASHA · HEGOMON · .dlw</span><a href="chapters/09.html">Chapter Nine · The Fibonacci Architecture of Binding →</a></footer>
+<script src="ga-008.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), {tau,winding,point,section,qualify}=GA8;
+let full=true, mesh=true, yaw=.42, tilt=.79, drag=null, report=null;
+const plot=$("plot");
+function state(){return winding(+$("p").value,+$("q").value)}
+function color(j){return ["#ffd787","#69ecdb","#ce9cff","#ff8c9c"][j]||"hsl("+(j*137.508%360)+" 82% 72%)"}
+function setup(c){
+  const k=Math.min(2,window.devicePixelRatio||1), W=c.clientWidth,H=c.clientHeight;
+  c.width=Math.round(W*k); c.height=Math.round(H*k);
+  const ctx=c.getContext("2d"); ctx.scale(k,k);
+  return {ctx,W,H};
+}
+function draw(){
+  const w=state(),{a,b,d,p,q}=w,count=full?d:1;
+  $("pv").value=p; $("qv").value=q;
+  $("gcd").textContent=d; $("pair").textContent="("+a+", "+b+")";
+  $("period").textContent=d===1?"2π":"2π / "+d;
+  $("title").textContent=(full?"T("+p+", "+q+")":"γ(t)")+"  ·  "+count+(count===1?" component":" components");
+  const kind=a===1||b===1?"unknot":a*b===6?"trefoil":"torus knot";
+  $("explain").textContent=d===1?"The windings are coprime. Both views show one "+kind+" traced once.":
+    full?d + " separate "+(kind==="unknot"?"unknots":kind+"s")+" share this torus. Each winds "+a+" "+(a===1?"time":"times")+" around the ring and "+b+" "+(b===1?"time":"times")+" around the tube.":
+    "The brush traces one "+kind+" "+d+" times over 0 ≤ t ≤ 2π. Each lap follows the same route.";
+  plot.setAttribute("aria-label",$("title").textContent+" on a ring torus");
+  const {ctx:g,W,H}=setup(plot),scale=Math.min(W,H/(Math.abs(Math.cos(tilt))*.75+.25))*.108;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
+  function project([x,y,z]){
+    const u=cy*x-sy*y,v=sy*x+cy*y;
+    return [W/2+scale*u,H/2-scale*(ct*v-st*z),st*v+ct*z];
+  }
+  if(mesh){
+    const grid=Array.from({length:48},(_,i)=>Array.from({length:36},(_,j)=>{
+      const u=tau*i/48,v=tau*j/36,r=3+Math.cos(v);
+      return project([r*Math.cos(u),r*Math.sin(u),Math.sin(v)]);
+    }));
+    g.strokeStyle="rgba(167,153,218,.24)";g.lineWidth=.75;g.beginPath();
+    grid.forEach((row,i)=>row.forEach((x,j)=>{
+      g.moveTo(x[0],x[1]);g.lineTo(...grid[(i+1)%48][j].slice(0,2));g.moveTo(x[0],x[1]);g.lineTo(...row[(j+1)%36].slice(0,2));
+    }));g.stroke();
+  }
+  const edges=[],n=72*Math.max(a,b);
+  for(let j=0;j<count;j++){
+    let prev=project(point(w,j,0));
+    for(let i=1;i<=n;i++){
+      const next=project(point(w,j,tau*i/n));
+      edges.push({prev,next,z:(prev[2]+next[2])/2,c:color(j)}); prev=next;
+    }
+  }
+  // Paint short segments from far to near so nearer paths obscure distant crossings.
+  edges.sort((x,y)=>x.z-y.z);
+  const width=Math.max(1.35,Math.min(8,scale*.17,scale*1.6/Math.max(p,q)));
+  g.lineCap="round";
+  for(const {prev,next,z,c} of edges){
+    g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(next[0],next[1]);
+    g.strokeStyle=c;g.lineWidth=width;g.stroke();
+    g.strokeStyle="rgba(13,10,34,"+(.26-z*.062)+")";g.stroke();
+  }
+  const {ctx:h,W:L}=setup($("cut"));
+  const dots=new Map();
+  for(let j=0;j<count;j++)for(const m of section(w,j))dots.set(m,j);
+  h.strokeStyle="#69627f";h.beginPath();h.moveTo(0,16);h.lineTo(L,16);h.stroke();
+  for(let m=0;m<p;m++){
+    h.fillStyle=dots.has(m)?color(dots.get(m)):"#47445b";
+    h.beginPath();h.arc((m+.5)*L/p,16,Math.min(6,.4*L/p),0,tau);h.fill();
+  }
+  $("cutText").textContent=dots.size+" of "+p+" positions occupied · "+a+" per component";
+  $("cut").setAttribute("aria-label",$("cutText").textContent);
+}
+for(const id of ["p","q"])$(id).oninput=draw;
+function mode(flag){
+  full=flag;
+  $("all").setAttribute("aria-pressed",flag); $("one").setAttribute("aria-pressed",!flag);draw();
+}
+$("all").onclick=()=>mode(true); $("one").onclick=()=>mode(false);
+for(const el of document.querySelectorAll("[data-pair]"))el.onclick=()=>{
+  [$("p").value,$("q").value]=el.dataset.pair.split(",");mode(true);
+};
+$("reset").onclick=()=>{yaw=.42;tilt=.79;draw()};
+$("mesh").onclick=()=>{$("mesh").setAttribute("aria-pressed",mesh=!mesh);draw()};
+plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,tilt]};
+plot.onlostpointercapture=()=>{drag=null};
+plot.onpointermove=e=>{
+  if(!drag)return;
+  yaw=drag[2]+(e.clientX-drag[0])*.01;tilt=drag[3]+(e.clientY-drag[1])*.01;draw();
+};
+plot.onkeydown=e=>{
+  if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+  e.preventDefault();yaw+=.1*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));
+  tilt+=.1*((e.key==="ArrowDown")-(e.key==="ArrowUp"));draw();
+};
+$("run").onclick=()=>{
+  try{
+    report=qualify();
+    $("status").textContent="PASS · "+report.checks.toLocaleString("en-US")+" checks\n"+report.coprime+" coprime · "+report.retraced+" retraced\n"+report.components+" components · "+report.meridianPoints+" meridian points\nMax closure error "+report.maxClosure.toExponential(3);
+  } catch(e){ report={status:"HOLD",error:e.message}; $("status").textContent="HOLD · "+e.message; }
+};
+$("save").onclick=()=>{
+  const w=state(), data={revision:"GA-008 R1",construction:full?"full link":"single path",...w,
+    radii:[3,1],components:Array.from({length:full?w.d:1},(_,j)=>({j,minorOffset:tau*j/w.p,positions:section(w,j)})),qualification:report};
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  link.download="ga-008-"+w.p+"-"+w.q+".json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+window.addEventListener("resize",draw);draw();
+</script>
+</body>
+</html>

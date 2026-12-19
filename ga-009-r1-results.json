@@ -1,0 +1,10 @@
+{
+  "revision": "GA-009 R1",
+  "status": "PASS",
+  "checks": 13595,
+  "samples": 1152,
+  "rooms": 1024,
+  "refusals": 13,
+  "maxNormError": 8.881784197001252e-16,
+  "maxInverseError": 3.3306690738754696e-16
+}

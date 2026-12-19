@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hilbert Hotel in Jacobi space · GA-009 R1</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#ffbf79;--b:#6be4d6;--c:#c2abff;--ink:#f5f1e8;--dim:#b5b7c9;--line:#333643}
+body{background:#0a0c14;color:var(--ink);max-width:1240px;padding:0 24px;margin:auto;font:15px/1.5 system-ui,sans-serif}
+nav,footer,.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+nav,footer{padding:22px 0;border-bottom:1px solid var(--line)}
+footer{border:0;border-top:1px solid var(--line)}
+a{color:var(--c);text-underline-offset:4px}
+small,nav,footer,output,.name,summary{font:12px/1.5 ui-monospace,monospace;letter-spacing:.045em}
+nav a:first-child{color:var(--a);text-decoration:none}
+h1,h2{font:normal clamp(34px,4.6vw,59px)/1.15 Georgia,serif;margin:28px 0 8px;letter-spacing:-.025em}
+h1 i{color:var(--c)}h2{font-size:26px;margin:0}
+p{color:var(--dim);margin:6px 0 17px}small{color:var(--dim)}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:26px 0 14px}
+section,article{background:#11141f;border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+#space{background:radial-gradient(ellipse at 52% 43%,#202137,#0e101a 70%);display:flex;flex-direction:column;justify-content:space-between}
+canvas{width:100%;display:block}
+#scene{height:370px;touch-action:none;cursor:grab}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+article{padding:13px}article:last-child{grid-column:span 2}
+.name{font-weight:bold;text-transform:uppercase}
+.a{color:var(--a)}.b{color:var(--b)}.c{color:var(--c)}
+#fields canvas{margin:9px 0;cursor:crosshair;border-radius:6px;aspect-ratio:1.25;touch-action:manipulation}
+#fields #wave{height:90px;aspect-ratio:auto}
+button,select{font:inherit;font-size:14px;padding:8px 11px;border:1px solid #454861;color:var(--ink);background:#1c1e2f;border-radius:6px;cursor:pointer}
+button:hover,button:focus-visible,canvas:focus-visible,select:focus-visible{outline:1px solid var(--b)}
+button:disabled{opacity:.55;cursor:default}
+#append{background:var(--b);color:#0c2322;border-color:transparent;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#fields output{display:block;font-size:12px;letter-spacing:0}
+input{display:block;width:100%;margin:8px 0;accent-color:var(--c)}
+#axes{font:15px ui-monospace,monospace;display:flex;justify-content:space-around;border-block:1px solid var(--line);padding:14px 0;margin-bottom:14px}
+#basis{white-space:pre-wrap;text-align:center;font:13px/1.8 ui-monospace,monospace;color:var(--dim);margin:0}
+#history{display:flex;gap:7px;overflow:auto;padding:10px 0}
+#history button{white-space:nowrap}#history button[aria-pressed=true]{border-color:var(--b)}
+details{margin:18px 0;padding:16px 0;border-top:1px solid var(--line)}
+summary{cursor:pointer;color:var(--c);font-size:14px;margin-bottom:12px}
+#report{color:var(--b);display:block;margin:10px 0}
+@media(max-width:850px){main{grid-template-columns:100%}#scene{height:300px}}
+@media(max-width:500px){body{padding:0 12px}article,section{padding:10px}#fields{gap:6px}#scene{height:260px}.name{font-size:11px}#axes{font-size:13px}#basis{font-size:11px}.cols{gap:9px}#fields output{font-size:11px}}
+</style>
+</head>
+<body>
+<nav><a href="index.html">GEOMETRIA × AKASHA</a><span>GA-009 / R1</span><a href="ga-008.html">Knot chamber ↗</a></nav>
+<h1>Hilbert Hotel <i>in Jacobi space</i></h1>
+<p>Pick a parameter in A, a seed in B and a phase in C. The three pins form one observation.</p>
+<main>
+<section id="space">
+<div class="row"><h2>Three fixed axes</h2><button id="reset">Reset view</button></div>
+<canvas id="scene" tabindex="0" role="img" aria-label="Axis pins with relative vectors. Drag or press arrow keys to rotate."></canvas>
+<div id="axes"><span class="a" id="x"></span><span class="b" id="y"></span><span class="c" id="z"></span></div>
+<div id="basis"></div>
+<small style="text-align:center">Drag to rotate · Dashed lines show Jacobi directions</small>
+</section>
+<div id="fields">
+<article><div class="name a">A / X · Mandelbrot</div>
+<canvas id="m" width="400" height="320" tabindex="0" role="img" aria-label="Parameter plane. Click or use arrow keys to select c."></canvas>
+<output id="cValue"></output><small id="mx"></small></article>
+<article><div class="name b">B / Y · Julia</div>
+<canvas id="j" width="400" height="320" tabindex="0" role="img" aria-label="Julia plane. Click or use arrow keys to select the starting point."></canvas>
+<output id="wValue"></output><small id="jy"></small></article>
+<article><div class="row"><span class="name c">C / Z · Josephson</span><output id="phase"></output></div>
+<canvas id="wave" width="840" height="160" role="img" aria-label="Normalized current versus phase difference. Select a phase or use the controls below."></canvas>
+<div class="cols">
+<label><small>Clock t</small><output id="tv"></output><input id="t" type="range" min="0" max="360" value="60"></label>
+<label><small>Phase offset δ</small><output id="ov"></output><input id="offset" type="range" min="-180" max="180" value="0"></label>
+</div>
+<div class="row"><label><small>Fibonacci pair </small><select id="n"></select></label><small id="law"></small></div>
+</article>
+</div>
+</main>
+<section>
+<div class="row"><h2>Room register</h2><small>−1 Hilbert · 0 Hotel · +1 Jacobi</small>
+<div class="row"><button id="append">Admit state</button><button id="export">Export JSON</button></div></div>
+<div id="history"></div>
+<div class="row"><small id="status" role="status"></small><label><small>Read room </small><select id="read"></select></label></div>
+</section>
+<details open><summary>How the pins and rooms work</summary>
+<div class="cols">
+<div><p><b class="a">A</b> iterates w² + c from zero. <b class="b">B</b> uses that same c and starts at the seed you choose. Each pin is its escape step divided by 96, capped at one. A bright rim marks slow escape. A dark interior means no escape was observed within the limit. The boundary of the filled Julia set is the Julia set.</p>
+<p><b class="c">C</b> reads the ideal Josephson relation I/Ic = sin Δφ. The two winding angles are pt and qt + δ, so Δφ = (q − p)t + δ. This is a prescribed phase model. The fractals do not drive a physical junction.</p></div>
+<div><p>We use equal weights with A = (x,0,0), B = (0,y,0), C = (0,0,z). The relative coordinates are ρ = (B − A)/√2 and λ = (2C − A − B)/√6. The normalized center G = (A + B + C)/√3 completes the reversible transform. The dashed guides run from A to B and from their midpoint to C.</p>
+<p>Hilbert reads the past. Hotel displays a preview. Jacobi appends the next observation when you admit it. Room r becomes r + 1. Each record keeps its original ID. The register holds 1,024 states in this tab and clears on reload.</p></div>
+</div>
+<button id="test">Run qualification</button><output id="report" role="status"></output>
+</details>
+<footer><a href="chapters/09.html">Chapter Nine · Fibonacci winding</a><span>GEOMETRIA × AKASHA · HEGOMON · .dlw</span></footer>
+<script src="ga-009.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), ledger=Hotel.hotel(), pi=Math.PI;
+const colors=["#ffbf79","#6be4d6","#c2abff"];
+let draft={a:-.8,b:.156,u:.2,v:.1,n:3,t:60,offset:0},angle=.76,tilt=.45,drag=null,selected=0,report=null;
+const fmt=x=>x.toFixed(3), complex=(a,b)=>fmt(a)+(b<0?" − ":" + ")+fmt(Math.abs(b))+"i";
+const wrap=x=>((x%360)+540)%360-180;
+for(let n=1;n<=8;n++)$("n").add(new Option(Hotel.pair(n).join(" / "),n));
+function dot(g,x,y,c,r){
+  g.beginPath();g.arc(x,y,r,0,2*pi);g.fillStyle=c;g.fill();
+  g.strokeStyle="#080a14";g.lineWidth=2;g.stroke();
+}
+function stroke(g,points,c,w=1){
+  g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=w;g.stroke();
+}
+const cache={};
+function field(id){
+  const M=id==="m", canvas=$(id),g=canvas.getContext("2d"),{width:W,height:H}=canvas;
+  const [a,b]=M?[draft.a,draft.b]:[draft.u,draft.v], key=M?"M":draft.a+","+draft.b;
+  const span=M?3.2:4, mid=M?-.6:0;
+  if(cache[id]?.key!==key){
+    const data=g.createImageData(W,H),pixels=data.data;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+      const x=(i+.5-W/2)*span/W+mid,y=(H/2-j-.5)*span/W, k=4*(j*W+i);
+      const e=M?Hotel.escape(0,0,x,y):Hotel.escape(x,y,draft.a,draft.b);
+      const h=e===null?0:Math.min(1,Math.log(1+e)/3.5)*(.84-.16*Math.cos(e*.66));
+      pixels[k]=9+(M?320:110)*h;pixels[k+1]=12+(M?180:310)*h;pixels[k+2]=26+(M?90:280)*h;pixels[k+3]=255;
+    }
+    cache[id]={key,data};
+  }
+  g.putImageData(cache[id].data,0,0);
+  const x=(a-mid)*W/span+W/2,y=H/2-b*W/span;
+  dot(g,x,y,"white",8);dot(g,x,y,"#11131e",3);
+}
+function pick(id,x,y){
+  if(id==="m"){
+    const a=Math.max(-2,Math.min(1,x)),max=Math.min(1.28,Math.sqrt(4-a*a));
+    draft.a=a;draft.b=Math.max(-max,Math.min(max,y));
+    if(Math.hypot(a,draft.b)>2)draft.b*=.999999999999;
+  }else{draft.u=Math.max(-2,Math.min(2,x));draft.v=Math.max(-1.6,Math.min(1.6,y))}
+  update();
+}
+for(const id of ["m","j"]){
+  const m=id==="m";
+  $(id).onclick=e=>{
+    const {width,height,left,top}=e.currentTarget.getBoundingClientRect(),span=m?3.2:4;
+    pick(id,((e.clientX-left)/width-.5)*span-(m?.6:0),(.5-(e.clientY-top)/height)*span*.8);
+  };
+  $(id).onkeydown=e=>{
+    if(!e.key.startsWith("Arrow"))return;
+    e.preventDefault();const dx=.01*((e.key==="ArrowRight")-(e.key==="ArrowLeft")),dy=.01*((e.key==="ArrowUp")-(e.key==="ArrowDown"));
+    pick(id,(m?draft.a:draft.u)+dx,(m?draft.b:draft.v)+dy);
+  };
+}
+function wave(s){
+  const g=$("wave").getContext("2d"),phase=wrap(Math.round(s.phase*180/pi));
+  g.clearRect(0,0,840,160);
+  for(let x=20;x<=820;x+=100)stroke(g,[[x,0],[x,160]],"#333048");
+  stroke(g,[[20,80],[820,80]],"#74718a",1.5);
+  stroke(g,Array.from({length:401},(_,i)=>[20+i*2,80-59*Math.sin((i/200-1)*pi)]),colors[2],4);
+  const x=420+phase*400/180;
+  stroke(g,[[x,0],[x,160]],"#ddd3ff",2);dot(g,x,80-s.C[2]*59,"white",9);
+  $("phase").textContent="Δφ = "+phase+"°";
+  $("law").textContent="Δφ = "+(s.q-s.p)+"t + δ";
+}
+$("wave").onclick=e=>{
+  const box=$("wave").getBoundingClientRect(),[p,q]=Hotel.pair(draft.n);
+  draft.offset=wrap(Math.round(Math.max(-180,Math.min(180,((e.clientX-box.left)/box.width*840-420)*.45)))-(q-p)*draft.t);
+  update();
+};
+function scene(s){
+  const c=$("scene"),g=c.getContext("2d"),W=c.clientWidth,H=c.clientHeight,k=Math.min(devicePixelRatio||1,2);
+  c.width=Math.round(W*k);c.height=Math.round(H*k);g.scale(k,k);
+  const r=Math.min(W*.355,H*.365),ca=Math.cos(angle),sa=Math.sin(angle);
+  const project=([x,y,z])=>[W/2+r*(y*ca-x*sa),H/2+r*((x*ca+y*sa)*Math.sin(tilt)-z*Math.cos(tilt))];
+  const line=(a,b,col,w)=>stroke(g,[project(a),project(b)],col,w);
+  const O=[0,0,0],axes=[[1,0,0],[0,1,0],[0,0,1]],scale=(a,m)=>a.map(x=>x*m);
+  for(let i=-6;i<=6;i++){
+    line([i/6,-1,0],[i/6,1,0],"#35374c");
+    line([-1,i/6,0],[1,i/6,0],"#35374c");
+  }
+  const {A,B,C}=s;
+  const polygon=[A,B,C,A].map(project);
+  stroke(g,polygon,"#afa9da70");g.fillStyle="#ada8ff19";g.fill();
+  g.font="bold 13px monospace";g.textAlign="center";
+  axes.forEach((a,i)=>{
+    line(scale(a,-1),O,colors[i]+"55");line(O,scale(a,1.1),colors[i],2);
+    const [x,y]=project(scale(a,1.21));g.fillStyle=colors[i];g.fillText(["A · x","B · y","C · z"][i],x,y+4);
+  });
+  g.setLineDash([5,5]);
+  const mid=A.map((x,i)=>(x+B[i])/2);
+  line(A,B,"#fff1d0",1.8);line(mid,C,"#e9e2ff",1.8);g.setLineDash([]);
+  dot(g,...project(O),"#e5e0d4",4);dot(g,...project(mid),"#e5e0d4",3);
+  [A,B,C].forEach((v,i)=>dot(g,...project(v),colors[i],7));
+}
+function paint(){
+  const s=Hotel.observe(draft);
+  field("m");field("j");wave(s);scene(s);
+  $("cValue").textContent="c = "+complex(draft.a,draft.b);
+  $("wValue").textContent="w₀ = "+complex(draft.u,draft.v);
+  const msg=e=>e===null?"No escape in 96 steps":"Escaped at step "+e;
+  $("mx").textContent=msg(s.ka);$("jy").textContent=msg(s.kb);
+  for(const id of ["t","offset","n"])$(id).value=draft[id];
+  $("tv").textContent=draft.t+"°";$("ov").textContent=draft.offset+"°";
+  ["x","y","z"].forEach((id,i)=>$(id).textContent=id+" = "+fmt([s.A,s.B,s.C][i][i]));
+  $("basis").textContent=["ρ","λ","G"].map((label,i)=>label+" = ("+[s.rho,s.lambda,s.center][i].map(fmt).join(", ")+")").join("\n");
+  $("status").textContent=(selected===null?"Preview · unsaved":"Room "+selected+" · ID "+ledger.read(selected).id)+" · "+ledger.size+" / "+Hotel.cap;
+  $("read").value=selected===null?"":selected;
+  $("append").disabled=ledger.size>=Hotel.cap;
+  for(const btn of $("history").children)btn.setAttribute("aria-pressed",String(+btn.value===selected));
+}
+function update(){selected=null;paint()}
+for(const id of ["t","offset","n"])$(id).oninput=e=>{draft[id]=+e.target.value;update()};
+function read(room){selected=room;draft={...ledger.read(room).state.input};paint()}
+function append(){
+  ledger.admit(draft);$("history").replaceChildren();$("read").replaceChildren();
+  for(let i=0;i<ledger.size;i++){
+    const entry=ledger.read(i);
+    $("read").add(new Option(i+" · #"+entry.id,i));
+    if(i<10){
+      const b=document.createElement("button");b.value=i;b.textContent="Room "+i+" · #"+entry.id;
+      b.onclick=()=>read(i);$("history").append(b);
+    }
+  }
+  read(0);
+}
+$("read").onchange=e=>read(+e.target.value);
+$("append").onclick=append;
+$("test").onclick=()=>{
+  try{report=Hotel.qualify();$("report").textContent=report.status+" · "+report.checks.toLocaleString("en-US")+" checks · "+report.samples+" observations · "+report.rooms+" rooms · "+report.refusals+" refusals"}
+  catch(e){report={status:"HOLD",error:e.message};$("report").textContent="HOLD · "+e.message}
+};
+$("export").onclick=()=>{
+  const data={revision:"GA-009 R1",limit:Hotel.limit,pins:["Mandelbrot","Julia","Josephson"],preview:Hotel.observe(draft),selectedRoom:selected,oldestFirst:ledger.history(),qualification:report};
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="ga-009-hotel.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function rotate(){scene(Hotel.observe(draft))}
+$("scene").onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);drag=[angle,tilt,e.clientX,e.clientY]};
+$("scene").onlostpointercapture=()=>{drag=null};
+$("scene").onpointermove=e=>{if(drag){angle=drag[0]+(e.clientX-drag[2])*.01;tilt=drag[1]+(e.clientY-drag[3])*.01;rotate()}};
+$("scene").onkeydown=e=>{
+  if(!e.key.startsWith("Arrow"))return;e.preventDefault();
+  angle+=.1*((e.key==="ArrowRight")-(e.key==="ArrowLeft"));tilt+=.1*((e.key==="ArrowDown")-(e.key==="ArrowUp"));rotate();
+};
+$("reset").onclick=()=>{angle=.76;tilt=.45;rotate()};
+window.addEventListener("resize",rotate);append();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilbert Hotel · Clocked hardware simulation</title>
+<style>
+:root{color-scheme:dark;--a:#ffbe71;--b:#65e6cb;--c:#c4abff;--fg:#f2f0e9;--muted:#afbaca;--line:#32404c}
+*{box-sizing:border-box}
+body{background:#0a0e15;color:var(--fg);font:15px/1.5 system-ui;margin:0 auto;padding:0 22px;max-width:1260px}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav,footer,small,label,output,.mono,summary{font:13px/1.55 ui-monospace,monospace;letter-spacing:.02em;color:var(--muted)}
+nav,footer{padding:18px 0;border-bottom:1px solid var(--line)}a{color:var(--c);text-underline-offset:4px}
+h1{margin:26px 0 6px;font:normal clamp(32px,4vw,53px) Georgia,serif;letter-spacing:-.03em}
+h2{font:normal 22px Georgia,serif;margin:0}
+p{margin:6px 0 18px;color:var(--muted)}
+section,aside,article{border:1px solid var(--line);background:#111923;border-radius:12px;padding:17px;min-width:0}
+.layout{display:grid;grid-template-columns:1fr 296px;gap:14px;align-items:start}
+main{min-width:0;display:grid;gap:14px}
+button,select,input{font:inherit;color:var(--fg);background:#192532;border:1px solid #435468;padding:8px 11px;border-radius:6px;min-width:0}
+button,select{cursor:pointer}button:hover:enabled,button:focus-visible{border-color:var(--b)}
+button:disabled{opacity:.42;cursor:default}
+#run{background:var(--b);color:#0b2120;font-weight:700}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}
+#edge{color:var(--fg);font-size:21px}
+#event{color:var(--b)}.a{color:var(--a)}.b{color:var(--b)}.c{color:var(--c)}
+#scope{display:block;width:100%;height:256px;background:#080e15;border-radius:6px;margin-top:12px}
+#cursor{width:100%;accent-color:var(--b);margin:7px 0;padding:0}
+.cards,.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+article{border-top:2px solid currentColor;padding:13px}
+article b{display:block;font:22px/1.6 ui-monospace,monospace}
+article small{white-space:pre-line;font-size:12px;letter-spacing:0;display:block;overflow-wrap:anywhere}
+.two{grid-template-columns:1fr 1fr}
+label{display:block;margin:10px 0 0}
+input[type=number],select{width:100%;margin-top:3px;font-size:14px;padding:7px}
+#room{width:auto;max-width:100%}
+hr{border:0;border-bottom:1px solid var(--line);margin:15px 0}
+#note{min-height:42px;display:block;margin:12px 0}
+#data{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+details{margin:24px 0}summary{cursor:pointer;color:var(--c);margin-bottom:12px}
+footer{border-top:1px solid var(--line);border-bottom:0}#memory{margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:900px){.layout{grid-template-columns:100%}aside{grid-row:2}#scope{height:230px}}
+@media(max-width:560px){body{padding:0 10px}section,article,aside{padding:11px}.cards{grid-template-columns:1fr}article b{display:inline;margin-left:10px;font-size:17px}article small{white-space:normal}.row{gap:6px}button{font-size:14px}#data{font-size:11px}}
+</style></head><body>
+<nav><a href="ga-009.html">← GA-009 · Hilbert Hotel</a><span>GEOMETRIA × AKASHA / R2</span><a href="https://github.com/DavidWise01/geometria/tree/main/hardware/ga009">SystemVerilog ↗</a></nav>
+<h1>Hilbert Hotel on the clock</h1>
+<p>Three parallel units share a clock. Edge 1 latches the inputs. Edge 100 writes one 384-bit room.</p>
+<div class="layout">
+<main>
+<section>
+<div class="row"><div class="buttons"><button id="run">Run cycle</button><button id="step">Step +1</button><button id="finish">Finish</button><button id="reset">Reset</button></div><output id="edge"></output></div>
+<canvas id="scope" role="img" aria-label="Digital timing and register traces for the current observation"></canvas>
+<input id="cursor" aria-label="Inspect captured edge" type="range" min="1" max="100" value="100">
+<div class="row"><output id="event"></output><small>Drag to inspect captured edges</small></div>
+</section>
+<div class="cards">
+<article class="a">A · Mandelbrot<b id="x"></b><small id="av"></small></article>
+<article class="b">B · Julia<b id="y"></b><small id="bv"></small></article>
+<article class="c">C · Josephson<b id="z"></b><small id="cv"></small></article>
+</div>
+<section><div class="row"><h2>Jacobi registers</h2><small>Signed Q2.16</small></div>
+<pre id="data"></pre><small id="compare"></small>
+<hr><div class="row"><h2>Hilbert RAM</h2><select id="room" aria-label="Read stored room"></select></div>
+<div id="memory" class="mono"></div></section>
+</main>
+<aside><h2>Input bus</h2>
+<label>Preset<select id="preset"><option>Boot</option><option>Reverse C</option><option>Escape at 96</option><option>Precision boundary</option><option>Custom</option></select></label>
+<div class="two">
+<label>Re(c)<input type="number" step="any" id="a"></label>
+<label>Im(c)<input type="number" step="any" id="b"></label>
+<label>Re(seed)<input type="number" step="any" id="u"></label>
+<label>Im(seed)<input type="number" step="any" id="v"></label>
+</div>
+<label>Fibonacci pair<select id="n"></select></label>
+<div class="two">
+<label>Angle °<input type="number" id="t" min="0" max="360"></label>
+<label>Offset °<input type="number" id="d" min="-180" max="180"></label>
+</div>
+<output id="note" role="status"></output>
+<hr><h2>Trace export</h2>
+<p>Save the current capture or the room history before reset or reload.</p>
+<div class="buttons"><button id="vcd">Save VCD</button><button id="json">Save JSON</button></div>
+<hr><small>Browser cycle model · 100 edges<br>Verilator comparison · 102,400 rows<br><a href="https://github.com/DavidWise01/geometria/blob/main/hardware/ga009/results.json">Test results ↗</a></small>
+</aside>
+</div>
+<details open><summary>What the hardware does</summary>
+<p>The first boot is already complete. Step starts a new observation or advances the active one. Run plays at a visible speed. Finish jumps to commit. Inspecting an earlier edge leaves memory unchanged. Reset clears the active transaction and the logical room register.</p>
+<p>A and B iterate w² + c in signed Q4.28. B starts at the selected seed. The radius check runs on edges 2–98, including step zero. An escaped unit holds its registers. On edge 2, C reads a 360-entry sine ROM at (q − p)t + δ in degrees. Edge 99 sets x and y from the step counts and lets the Jacobi outputs settle. Edge 100 stores all three pins and their relative coordinates.</p>
+<p>Try Precision boundary and press Finish. A seed of 1.000000001 rounds to exactly 1 on the input bus. Floating point escapes at step 30, while the hardware stays at 1. This difference is expected. VCD times are illustrative. The circuit models digital arithmetic and memory, with an ideal Josephson current law.</p>
+</details>
+<footer><span>1,024 × 384 bits · 48 KiB logical storage</span><a href="index.html">GEOMETRIA × AKASHA</a></footer>
+<script src="ga-009.js"></script><script src="ga-009-hardware.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),ids=["a","b","u","v","n","t","d"];
+const presets=[Chip.defaults,[...Chip.defaults.slice(0,6),180],[-.8,.156,0,-.72,3,60,0],[0,0,1.000000001,0,3,60,0]];
+const rooms=[];
+let rows=[],bus=[],inputs=[],floating=null,timer=null,cursor=0;
+const fmt=x=>(x/Chip.S).toFixed(5),hex=x=>(x>>>0).toString(16).padStart(8,"0").toUpperCase();
+for(let n=1;n<=8;n++)$("n").add(new Option(Hotel.pair(n).join(" / "),n));
+function edit(){ $("note").textContent="Inputs staged. Start the next cycle to latch them." }
+function preset(){
+  const p=presets[$("preset").selectedIndex];if(p)ids.forEach((id,i)=>$(id).value=p[i]);edit();
+}
+$("preset").onchange=preset;
+ids.forEach(id=>$(id).oninput=()=>{$("preset").selectedIndex=4;edit()});
+function scope(){
+  const c=$("scope"),g=c.getContext("2d"),W=c.clientWidth,H=c.clientHeight,k=Math.min(2,window.devicePixelRatio||1);
+  c.width=Math.round(W*k);c.height=Math.round(H*k);g.scale(k,k);
+  const left=W<440?56:74,width=W-left-12,h=(H-32)/8,px=i=>left+width*i/100;
+  g.font="11px monospace";g.fillStyle="#8496ad";
+  for(let i=0;i<=100;i+=10){
+    g.fillRect(px(i),5,1,H-26);g.globalAlpha=.82;
+    if(W>440||i%20===0)g.fillText(String(i),px(i)-7,H-7);
+    g.globalAlpha=.18;
+  }
+  g.globalAlpha=1;
+  const A="#ffbe71",B="#65e6cb",C="#c4abff";
+  [["BUSY","busy",1,"#bdd0ed"],["A step","ka",96,A],["A esc","ea",1,A],["B step","kb",96,B],["B esc","eb",1,B],["Z","z",Chip.S,C],["Y","y",Chip.S,B],["DONE","done",1,"#fff4c8"]].forEach(([name,key,max,col],j)=>{
+    const bottom=7+h*(j+1);g.fillStyle=col;g.fillText(name,6,bottom-h*.2);
+    g.fillStyle="#273442";g.fillRect(left,bottom,width,1);g.strokeStyle=col;g.lineWidth=1.7;g.beginPath();
+    rows.forEach((r,i)=>{
+      const v=r[key]/max,y=bottom-h*.7*(key==="z"?(1+v)/2:v);
+      if(!i)g.moveTo(px(i),y);else g.lineTo(px(i),y);
+      g.lineTo(px(i+1),y);
+    });g.stroke();
+  });
+  if(cursor){g.fillStyle="#ffffffae";g.fillRect(px(cursor-.5),3,1.5,H-24)}
+}
+function memory(){
+  const room=+$("room").value,rec=rooms[rooms.length-1-room];
+  $("memory").textContent=rec?"ID "+rec.id+" · "+rooms.length+" / 1024 · X "+fmt(rec.x)+" · Y "+fmt(rec.y)+" · Z "+fmt(rec.z):"RAM empty";
+}
+function render(){
+  scope();
+  const r=rows[cursor-1],active=rows.length>0&&rows.length<100;
+  $("edge").textContent=String(cursor).padStart(3,"0")+" / 100";
+  $("event").textContent=(!r?"IDLE":cursor===1?"LATCH":cursor===100?"COMMIT · DONE":cursor===99?"JACOBI":cursor===2?"SINE ROM · TEST 0":"ITERATE · TEST "+(cursor-2))+(cursor<rows.length?" · replay":"");
+  $("cursor").value=cursor||1;$("cursor").disabled=!cursor||!!timer;
+  $("run").textContent=timer?"Pause":active?"Resume":"Run cycle";
+  for(const id of [...ids,"preset"])$(id).disabled=active;
+  $("step").disabled=$("finish").disabled=!!timer;
+  $("vcd").disabled=!r;
+  for(const id of ["x","y","z"])$(id).textContent=id.toUpperCase()+" "+(r?fmt(r[id]):"—");
+  for(const lane of ["a","b"]){
+    $(lane+"v").textContent=r?("Step "+r["k"+lane]+" · "+(r["e"+lane]?"escaped":cursor>=98?"limit":"active")+"\nRe "+hex(r[lane+"r"])+" · Im "+hex(r[lane+"i"])):"—";
+  }
+  $("cv").textContent=r?"ROM "+((([0,0,1,1,2,3,5,8,13][bus[4]]*bus[5]+bus[6]+360)%360))+"° · "+(cursor>=2?"latched":"pending")+"\nI / Ic = sin Δφ":"—";
+  $("data").textContent=r?["ρ","λ","G"].map((label,j)=>label+"   "+r.basis.slice(3*j,3*j+3).map(x=>fmt(x).padStart(9)).join(" ")).join("\n"):"Registers clear";
+  $("compare").textContent=!r?"":cursor<99?"Outputs settle on edge 99.":!floating?"Floating point input outside domain.":
+    "Floating point steps A / B = "+(floating.ka??"limit")+" / "+(floating.kb??"limit")+" · "+
+    ((r.ea?r.ka:null)===floating.ka&&(r.eb?r.kb:null)===floating.kb?"escape decisions agree":"escape decisions differ after quantization");
+}
+function pause(){clearInterval(timer);timer=null}
+function begin(){
+  if(rooms.length===1024)throw Error("RAM full. Export before reset.");
+  const values=ids.map(id=>$(id).valueAsNumber??Number($(id).value));
+  const words=Chip.encode(values);
+  inputs=values;bus=words;rows=[];cursor=0;
+  const [a,b,u,v,n,t,offset]=inputs;
+  try{floating=Hotel.observe({a,b,u,v,n,t,offset})}catch{floating=null}
+  $("note").textContent="Inputs latched. The next write is on edge 100.";
+}
+let next=null;
+function advance(finish=false){
+  if(!rows.length||rows.length===100){
+    try{begin();next=Chip.clock(bus)}catch(e){pause();$("note").textContent=e.message;render();return}
+  }
+  cursor=finish?100:rows.length+1;while(rows.length<cursor)rows.push(next.next().value);
+  if(cursor===100){
+    pause();const r=rows[99],id=rooms.length+1;
+    rooms.push({id,inputs,bus,...r,packet:Chip.packet(bus,r)});
+    const select=$("room");select.replaceChildren();
+    for(let i=0;i<id;i++)select.add(new Option("Room "+i+" · #"+(id-i),i));
+    memory();$("note").textContent="Committed #"+id+". Room 0 holds the newest state.";
+  }
+  render();
+}
+$("run").onclick=()=>{if(timer){pause();render()}else{timer=setInterval(()=>advance(),45);advance()}};
+$("step").onclick=()=>advance();
+$("finish").onclick=()=>advance(true);
+$("cursor").oninput=e=>{cursor=Math.min(rows.length,+e.target.value);render()};
+$("room").onchange=memory;
+$("reset").onclick=()=>{
+  if(rooms.length&&!confirm("Clear all stored rooms and reset the circuit?"))return;
+  pause();rooms.length=0;rows=[];cursor=0;next=null;inputs=[];bus=[];$("room").replaceChildren();memory();render();$("note").textContent="Reset. RAM empty.";
+};
+function save(ext,data){
+  const a=document.createElement("a");a.download="ga-009-hardware."+ext;
+  a.href=URL.createObjectURL(new Blob([data],{type:ext==="json"?"application/json":"text/plain"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("vcd").onclick=()=>save("vcd",Chip.vcd(rows));
+$("json").onclick=()=>save("json",JSON.stringify({revision:"GA-009 R2",inputs,bus,rows,rooms},null,2));
+window.addEventListener("resize",scope);preset();advance(true);
+</script></body></html>

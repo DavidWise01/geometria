@@ -1,0 +1,6 @@
+obj_dir/
+stimulus.txt
+controls.json
+rtl.tsv
+ram.hex
+*.log
